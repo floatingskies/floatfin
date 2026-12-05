@@ -15,7 +15,6 @@ modules:
         - sil-andika-compact-fonts
         - cascadia-code-nf-fonts
         - cascadia-code-pl-fonts
-        - fontawesome-fonts
         - libreoffice-opensymbol-fonts
         - intel-one-mono-fonts
         - adwaita-fonts-all
