@@ -75,7 +75,7 @@ if __floatfin_aliases_enabled
     # --- system shortcuts --------------------------------------------------
     # No `status` alias: it is a reserved fish keyword, and `alias status ...`
     # fails at startup with "cannot use reserved keyword as function name".
-    # Use `bootc status`, `sudo bootc status`, or `float status` instead.
+    # Use `bootc status`, `sudo bootc status`, or `soda status` instead.
     alias update 'sudo bootc upgrade'
     alias up 'bootc status | head'
     # No `fastfetch` alias either: wrapping the binary would also capture the

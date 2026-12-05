@@ -25,5 +25,5 @@ document-font-name='Adwaita Sans 11'
 monospace-font-name='Fira Code 12'
 # Default Floatfin accent: purple, to match Floating Continent. Floatite
 # overrides this with green for Tree of Life. Users can change it with
-# `float sky accent <color>` or in Settings -> Appearance.
+# `soda sky accent <color>` or in Settings -> Appearance.
 accent-color='purple'

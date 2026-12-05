@@ -37,3 +37,7 @@ desktop.ini
 *.swp
 *.swo
 /.bluebuild-scripts_*
+
+# python bytecode from the soda-gui syntax check
+__pycache__/
+*.pyc

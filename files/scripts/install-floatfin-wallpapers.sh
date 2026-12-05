@@ -23,7 +23,7 @@ rm -f /usr/share/gnome-background-properties/*.xml
 # Budgie's background handler sets slideshow XMLs as a plain picture and
 # renders nothing (only GNOME parses the time-of-day format). On a Budgie base
 # register the static images only, so the picker never offers a wallpaper that
-# turns the desktop black. `float sky` does the same at runtime.
+# turns the desktop black. `soda sky` does the same at runtime.
 static_only=0
 if rpm -q budgie-desktop >/dev/null 2>&1 \
     || [ -x /usr/bin/budgie-desktop ] \

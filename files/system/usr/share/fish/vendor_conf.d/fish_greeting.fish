@@ -1,7 +1,7 @@
 function fish_greeting
     # Floatfin login banner: a fastfetch system summary with the fox.txt
     # mascot. The config ships in /usr/share/ublue-os and is shared with the
-    # bash/zsh greeting and `float fetch`; the JSON fallback covers a base that
+    # bash/zsh greeting and `soda fetch`; the JSON fallback covers a base that
     # only has the plain file. Skipped if a parent shell already greeted this
     # session (UWELCOME_SHOWN is inherited) or the user opted out with
     # ~/.config/no-show-user-motd.
@@ -32,6 +32,6 @@ function fish_greeting
                 command fastfetch
             end
         end
-        echo '  floatfin tip: type "float" for a guided tour (beginner, workbench or power)'
+        echo '  floatfin tip: type "soda" for a guided tour (beginner, workbench or power)'
     end
 end

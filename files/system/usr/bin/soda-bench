@@ -9,12 +9,12 @@
 # Run it BEFORE and AFTER a change on the same machine, same kernel features,
 # same workload. Comparing across machines tells you nothing.
 #
-# Results are appended to ~/float-latency-<timestamp>.log and printed.
+# Results are appended to ~/soda-latency-<timestamp>.log and printed.
 
 set -uo pipefail
 
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-out="${HOME:-/tmp}/float-latency-${stamp}.log"
+out="${HOME:-/tmp}/soda-latency-${stamp}.log"
 have() { command -v "$1" >/dev/null 2>&1; }
 
 exec > >(tee -a "$out") 2>&1
@@ -47,7 +47,7 @@ if have cyclictest; then
         echo "cyclictest needs root for a reliable mlock run. Execute:"
         echo "  sudo cyclictest -m -Sp90 -i200 -h400 -l1000"
         echo
-        echo "Or rerun the whole harness with sudo: sudo float-latency-bench"
+        echo "Or rerun the whole harness with sudo: sudo soda-bench"
     fi
 else
     echo "cyclictest is not installed on this image."

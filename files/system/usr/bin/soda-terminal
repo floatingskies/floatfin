@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# float-terminal — open the terminal this edition actually ships.
+# soda-terminal — open the terminal this edition actually ships.
 #
 # The GNOME editions use Ptyxis; the Budgie editions use Konsole. Both the
 # Ctrl+Alt+T binding and Budgie's default terminal key point here instead of at
@@ -18,7 +18,7 @@ for candidate in ptyxis konsole gnome-terminal kgx xfce4-terminal xterm; do
 done
 
 if [ -z "$term" ]; then
-    echo "float-terminal: no terminal emulator found" >&2
+    echo "soda-terminal: no terminal emulator found" >&2
     exit 1
 fi
 

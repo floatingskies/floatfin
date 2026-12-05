@@ -6,7 +6,7 @@
 #   fuse3 already; this makes the guarantee explicit). FUSE 2 is added because
 #   AppImage runtimes still dlopen libfuse.so.2 on Fedora. fuse-sshfs and
 #   ntfs-3g are the two user-facing filesystems people miss on an atomic
-#   desktop: `float fuse mount user@host:/path` uses sshfs, and NTFS drives
+#   desktop: `soda fuse mount user@host:/path` uses sshfs, and NTFS drives
 #   mount read/write without the kernel driver falling back to read-only.
 #
 # Qt <-> GTK
@@ -23,7 +23,7 @@
 #                                  no edition ships a Qt 5 app, and the plugin
 #                                  would pull the whole Qt 5 stack;
 #     * qt6ct                      an optional per-app configuration tool, NOT
-#                                  enabled globally (see `float integration`);
+#                                  enabled globally (see `soda integration`);
 #                                  Qt 5 config tooling is not installed: it
 #                                  pulls a full Qt 5 stack for no default app.
 #   Qt reads the GTK font and icon theme from GSettings itself when

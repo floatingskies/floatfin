@@ -7,7 +7,7 @@
 # extension does not support fails the build here, with the UUID and the
 # supported versions named, instead of shipping a shell that cannot load it.
 #
-# It is also installed in the image, so `float checkup` can report the same
+# It is also installed in the image, so `soda checkup` can report the same
 # thing on a running system.
 #
 # Testing: point EXTENSIONS_DIR / ENABLED_DCONF / SHELL_VERSION at fixtures.

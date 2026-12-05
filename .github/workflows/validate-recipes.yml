@@ -98,11 +98,15 @@ jobs:
           while IFS= read -r -d '' file; do
             bash -n "$file"
           done < <(find files/system/usr/bin files/scripts -type f \
-            \( -name 'float*' -o -name '*.sh' \) -not -name '*.png' -print0)
+            \( -name 'soda*' -o -name '*.sh' \) -not -name '*.png' \
+            -not -name 'soda-gui' -print0)
 
           shellcheck -S warning \
-            files/system/usr/bin/float \
-            files/system/usr/bin/float-terminal \
+            files/system/usr/bin/soda \
+            files/system/usr/bin/soda-terminal \
             files/system/etc/profile.d/*.sh
+
+          # soda-gui is Python + GTK, so py_compile is its syntax check.
+          python3 -m py_compile files/system/usr/bin/soda-gui
 
           echo "Shell syntax and shellcheck passed."

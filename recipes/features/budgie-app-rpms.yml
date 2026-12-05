@@ -8,7 +8,7 @@
 #
 # This list adds the shared Floatfin tools plus the everyday apps the base is
 # missing. GNOME Shell-only pieces (gnome-tour, Nautilus) are deliberately
-# absent; the `float` wizard is the onboarding here, and `float budgie` covers
+# absent; the `soda` wizard is the onboarding here, and `soda budgie` covers
 # the desktop-specific settings.
 modules:
   - type: dnf

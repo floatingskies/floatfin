@@ -19,7 +19,8 @@ There's nothing to install to get started. A couple of things you'll want:
       change when you rebase to a new floatfin built with them — never by layering.
   • Still lost? ................ run `gnome-tour` for the interactive intro.
 
-  Tip: `float` from any terminal re-opens this menu.
+  Tip: `soda` from any terminal re-opens this menu.
+  Prefer pictures? `soda gui` opens the panel: wallpapers, updates, the fox.
 
 
 ### workbench — set up shop
@@ -56,9 +57,10 @@ Terminal-first, but comfy:
 ### power — system power tools
 The immutable core, driven from the terminal:
 
-  • Full status summary ................... float status
-  • Stage the next image .................. float update
-  • Health check vs the stock image ...... float checkup
+  • Full status summary ................... soda status
+  • Stage the next image .................. soda update
+  • Health check vs the stock image ...... soda checkup
+  • The same things as a window .......... soda gui
   • See what you're running ............... bootc status
   • Manual upgrade ........................ sudo bootc upgrade
   • Rebase to another image ................ sudo bootc switch <image>
@@ -76,8 +78,8 @@ The immutable core, driven from the terminal:
   Permanent system changes ride along with images: `bootc switch` your own
   floatfin build rather than rpm-ostree layering.
 
-  Day-2 actions live in the same wizard: `float status`, `float verify`,
-  `float rebase`, `float rollback`, and `float checkup` for a degradation report
+  Day-2 actions live in the same wizard: `soda status`, `soda verify`,
+  `soda rebase`, `soda rollback`, and `soda checkup` for a degradation report
   (disabled units, missing packages, signing-key rotation, extension support).
 
 
@@ -85,33 +87,33 @@ The immutable core, driven from the terminal:
 Sky Shell has its own control panel. It only changes your user settings, so it
 works on every edition and survives image updates:
 
-  • Current look ......................... float sky
-  • Curated presets ...................... float sky list
-  • Apply a look ......................... float sky set adventure
-  • Any wallpaper ........................ float sky wallpaper tree
-  • Accent colour ........................ float sky accent purple
-  • Light or dark ........................ float sky dark   /  float sky light
-  • Surprise me .......................... float sky random
-  • Focus mode ........................... float sky focus on
-  • Back to the default .................. float sky reset
+  • Current look ......................... soda sky
+  • Curated presets ...................... soda sky list
+  • Apply a look ......................... soda sky set adventure
+  • Any wallpaper ........................ soda sky wallpaper tree
+  • Accent colour ........................ soda sky accent purple
+  • Light or dark ........................ soda sky dark   /  soda sky light
+  • Surprise me .......................... soda sky random
+  • Focus mode ........................... soda sky focus on
+  • Back to the default .................. soda sky reset
 
   Presets: floating (default), outset, tree, adventure, firewatch, anime.
   A preset sets the wallpaper, the accent colour and light/dark together.
-  `float sky wallpaper` matches any part of a name; dynamic wallpapers say
+  `soda sky wallpaper` matches any part of a name; dynamic wallpapers say
   (dynamic). Focus mode silences notifications, turns animations off and keeps
-  the dock out of the way until `float sky focus off`.
+  the dock out of the way until `soda sky focus off`.
 
 
 ### shell — bash, zsh and fish
 All three shells get the same environment, aliases, prompt, plugins and
 completions. bash stays the login shell until you change it.
 
-  • Shell status ......................... float shell
-  • Registered login shells .............. float shell list
-  • Change the login shell ............... float shell set zsh   (or bash / fish)
-  • Turn the alias layer off/on .......... float shell aliases off / on
+  • Shell status ......................... soda shell
+  • Registered login shells .............. soda shell list
+  • Change the login shell ............... soda shell set zsh   (or bash / fish)
+  • Turn the alias layer off/on .......... soda shell aliases off / on
   • Prompt ............................... Starship, config /etc/starship.toml
-  • Fox system banner .................... float fetch
+  • Fox system banner .................... soda fetch
                                            (same config as the login greeting)
   • Jump around .......................... zoxide (cd remembers; zi to pick)
   • Search history ....................... atuin (Up arrow), fzf (Ctrl-R)
@@ -127,15 +129,15 @@ completions. bash stays the login shell until you change it.
 ### desktop — Qt, GTK, portals, FUSE, Budgie
 Everything is wired system-wide; no environment files to edit.
 
-  • What is integrated ................... float integration
-  • Qt details ........................... float integration qt
-  • Portal backends ...................... float integration portals
-  • FUSE status .......................... float fuse status
-  • Mount an SSH host .................... float fuse mount user@host:/path
-  • Unmount it ........................... float fuse unmount <mountpoint>
-  • Budgie session / theme / icons ....... float budgie
-  • Budgie dark or light ................. float budgie dark   /  light
-  • Budgie icon theme .................... float budgie icons papirus-dark
+  • What is integrated ................... soda integration
+  • Qt details ........................... soda integration qt
+  • Portal backends ...................... soda integration portals
+  • FUSE status .......................... soda fuse status
+  • Mount an SSH host .................... soda fuse mount user@host:/path
+  • Unmount it ........................... soda fuse unmount <mountpoint>
+  • Budgie session / theme / icons ....... soda budgie
+  • Budgie dark or light ................. soda budgie dark   /  light
+  • Budgie icon theme .................... soda budgie icons papirus-dark
 
   Qt 6 apps run on Wayland with Adwaita-style window decorations and read the
   GTK font/icon theme from GSettings. Portals give GTK and Qt the same file
@@ -167,8 +169,8 @@ Gaming tools are already installed; nothing needs layering:
   • Build a MangoHud config without editing files ... GOverlay (Flatpak)
   • Install Proton / Wine GE builds ................. ProtonUp-Qt (Flatpak)
   • Other launchers ................................. Lutris or Bottles (Flatpak)
-  • Check what is installed ......................... float gaming
-  • Measure scheduling latency + boot time .......... float latency
+  • Check what is installed ......................... soda gaming
+  • Measure scheduling latency + boot time .......... soda latency
         (cyclictest, MangoHud frametimes, systemd-analyze; run it on the same
          hardware before and after a change, never compare across machines)
 

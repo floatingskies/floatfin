@@ -48,7 +48,7 @@ else
     fi
 
     # --- Login banner ------------------------------------------------------
-    # One config path for bash, zsh, fish and `float fetch`. The JSONC file is
+    # One config path for bash, zsh, fish and `soda fetch`. The JSONC file is
     # what Floatfin ships; the JSON fallback covers a base image (or an older
     # Floatfin) that only has the plain file.
     if [ -z "${FLOATFIN_FASTFETCH_CONFIG-}" ]; then

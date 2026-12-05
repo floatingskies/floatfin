@@ -6,8 +6,8 @@
 # created, so a stripped channel never leaves a command that cannot run.
 #
 # Turn the alias layer off for one user with:
-#   float shell aliases off        (or touch ~/.config/floatfin/no-aliases)
-# Turn it back on with `float shell aliases on`.
+#   soda shell aliases off        (or touch ~/.config/floatfin/no-aliases)
+# Turn it back on with `soda shell aliases on`.
 #
 # The file is written for both shells; each block picks the syntax it needs.
 

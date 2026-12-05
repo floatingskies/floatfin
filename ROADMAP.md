@@ -15,8 +15,8 @@ What's done, what I'm poking at, and what's still broken. It's a plan, not a pro
 - Weather or Not is on. It was already installed, so it costs nothing.
 - Week numbers in the calendar, night light from 21:00 to 07:00.
 - Just Perfection hides the airplane-mode and backlight tiles so the quick settings fit small screens. Both come back from its preferences.
-- Every build checks the enabled extensions against the GNOME version in that image, and fails with the extension name if one doesn't match. `float checkup` runs the same check on a live system.
-- `float sky` handles presets, any shipped wallpaper, accent colours, light/dark, a random look, focus mode and a reset. It only writes user settings, so it works everywhere and survives updates.
+- Every build checks the enabled extensions against the GNOME version in that image, and fails with the extension name if one doesn't match. `soda checkup` runs the same check on a live system.
+- `soda sky` handles presets, any shipped wallpaper, accent colours, light/dark, a random look, focus mode and a reset. It only writes user settings, so it works everywhere and survives updates.
 
 ### System
 
@@ -27,22 +27,27 @@ What's done, what I'm poking at, and what's still broken. It's a plan, not a pro
 
 ### Every day tools
 
-- `float` covers the after-install stuff: `status`, `update`, `verify`, `rebase`, `rollback`.
-- `float checkup` tells you what differs from the stock image: disabled services, missing packages, signing keys, update timers, extension compatibility, shell files, Qt/Wayland, portals, FUSE, Budgie packages, failed units.
-- bash, zsh and fish share one setup: environment, guarded aliases, Starship, zoxide, atuin, fzf and `float` completions. zsh and fish ship on every edition and are in `/etc/shells`; `float shell set` switches.
-- `float shell aliases off` keeps eza/bat/rg/... installed but drops the short names, per user.
+- `soda` covers the after-install stuff: `status`, `update`, `verify`, `rebase`, `rollback`.
+- `soda checkup` tells you what differs from the stock image: disabled services, missing packages, signing keys, update timers, extension compatibility, shell files, Qt/Wayland, portals, FUSE, Budgie packages, failed units.
+- bash, zsh and fish share one setup: environment, guarded aliases, Starship, zoxide, atuin, fzf and `soda` completions. zsh and fish ship on every edition and are in `/etc/shells`; `soda shell set` switches.
+- `soda shell aliases off` keeps eza/bat/rg/... installed but drops the short names, per user.
+
+### Soda
+
+- `soda gui` is a GTK 4 / libadwaita panel over the same commands: wallpapers as a clickable grid, presets and accents, login shell and short names as switches, update/rollback/verify/checkup with their output streaming in place. It shells out to `soda` instead of reimplementing anything.
+- The panel also has the two things worth a window: replaying the twelve-frame boot splash from the image, and a wallpaper roulette over the shipped set.
 
 ### Desktops
 
 - Qt 6 apps run on Wayland with Adwaita-style frames from `qt6-qtwayland-adwaita-decoration`, and read fonts and icons from GSettings instead of a global platform-theme variable.
 - `xdg-desktop-portal-gtk` gives Budgie its file picker; the GNOME images keep the GNOME portal.
-- FUSE 2 and 3, fuse-overlayfs, sshfs, NTFS-3G and AppImage runtimes ship everywhere. `float fuse mount` wraps sshfs with reconnect and keepalive options.
-- `float-terminal` is the Ctrl+Alt+T target on every edition (Ptyxis on GNOME, Konsole on Budgie), so it can't point at a missing binary.
+- FUSE 2 and 3, fuse-overlayfs, sshfs, NTFS-3G and AppImage runtimes ship everywhere. `soda fuse mount` wraps sshfs with reconnect and keepalive options.
+- `soda-terminal` is the Ctrl+Alt+T target on every edition (Ptyxis on GNOME, Konsole on Budgie), so it can't point at a missing binary.
 
 ### Budgie
 
 - Budgie 10.10 on labwc. The image adds Qt Wayland (Konsole, Dolphin, Kate, Ark, Discover are Qt apps), `gtklock` because Fedora dropped budgie-screensaver, `budgie-desktop-view`, a PDF viewer, Disks, and the GVfs MTP/AFC/SMB backends for phones and network shares.
-- Dark panel and terminal defaults live in the gschema override; `float budgie dark|light|icons` only writes user settings.
+- Dark panel and terminal defaults live in the gschema override; `soda budgie dark|light|icons` only writes user settings.
 - Fedora's automatic update timer stays on for Budgie and Silverblue, since neither base ships `uupd`.
 
 ### Codecs
@@ -60,13 +65,13 @@ What's done, what I'm poking at, and what's still broken. It's a plan, not a pro
 ### Gaming
 
 - GOverlay and ProtonUp-Qt install as Flatpaks on first boot.
-- `gamemode`, `gamescope` and 32-bit `mangohud` track the Fedora release, and `float gaming` prints the Steam launch options.
+- `gamemode`, `gamescope` and 32-bit `mangohud` track the Fedora release, and `soda gaming` prints the Steam launch options.
 - I looked at Lutris and Bottles and left both out: they're big, they change often, and Steam's Proton already does most of it.
 
 ### Latency image
 
 - `floatfin:latency` carries the `latency-performance` tuned profile, `preempt=full`, `split_lock_detect=off`, `nowatchdog`, `amd_pstate=active`, and zram with lz4.
-- `float latency` records scheduling latency with cyclictest, boot time with `systemd-analyze`, and the MangoHud setup, into `~/float-latency-<timestamp>.log`.
+- `soda latency` records scheduling latency with cyclictest, boot time with `systemd-analyze`, and the MangoHud setup, into `~/soda-latency-<timestamp>.log`.
 
 ## Next
 

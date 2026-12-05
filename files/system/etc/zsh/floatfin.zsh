@@ -8,7 +8,7 @@
 # from /etc/profile.d/floatfin-env.sh and floatfin-shell.sh; everything zsh
 # needs native options for happens here.
 #
-# Opt out of the alias layer with `float shell aliases off`.
+# Opt out of the alias layer with `soda shell aliases off`.
 
 case "$-" in
     *i*) ;;

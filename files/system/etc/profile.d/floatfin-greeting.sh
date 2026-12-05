@@ -46,8 +46,8 @@ if command -v fastfetch >/dev/null 2>&1; then
         command fastfetch
     fi
 fi
-printf '  floatfin tip: type "float" for a guided tour (beginner, workbench or power)\n'
-printf '  new: float shell, float integration, float fuse, float budgie\n'
+printf '  floatfin tip: type "soda" for a guided tour (beginner, workbench or power)\n'
+printf '  new: soda shell, soda integration, soda fuse, soda budgie\n'
 
 UWELCOME_SHOWN=1
 export UWELCOME_SHOWN

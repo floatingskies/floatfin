@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Soda
+GenericName=Floatfin Panel
+Comment=Wallpapers, login shell, updates and the fox
+Exec=soda-gui
+Icon=io.github.floatingskies.Soda
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=floatfin;wallpaper;theme;update;checkup;accent;
+StartupNotify=true

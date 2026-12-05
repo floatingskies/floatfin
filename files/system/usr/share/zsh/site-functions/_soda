@@ -1,8 +1,8 @@
-#compdef float
-# zsh completion for float(1) — installed in site-functions, so it is on the
+#compdef soda
+# zsh completion for soda(1) — installed in site-functions, so it is on the
 # default fpath for every user.
 
-_float() {
+_soda() {
   local -a commands sky_commands presets accents focus shell_names wallpaper
   commands=(
     'status:status summary (image, updates, failed units)'
@@ -11,6 +11,7 @@ _float() {
     'rollback:boot the previous deployment'
     'update:download and stage the next image, then offer a reboot'
     'checkup:degradation report vs the stock image'
+    'gui:the Soda panel: wallpapers, updates, the fox'
     'gaming:launch options and installed gaming tools'
     'latency:latency/frametime/boot-time harness'
     'sky:Sky Shell presets, wallpapers, accent, focus'
@@ -38,7 +39,7 @@ _float() {
   accents=(blue teal green yellow orange red pink purple slate)
 
   if (( CURRENT == 2 )); then
-    _describe -t commands 'float command' commands
+    _describe -t commands 'soda command' commands
     return
   fi
 
@@ -98,4 +99,4 @@ _float() {
   esac
 }
 
-_float "$@"
+_soda "$@"

@@ -3,7 +3,7 @@
 # Budgie's background handler only understands still images: given GNOME's
 # slideshow XML it sets the XML itself as the picture and renders black. Use
 # the light half of Floating Continent as the static default and keep the lock
-# screen on the same image. `float sky` substitutes the static image whenever a
+# screen on the same image. `soda sky` substitutes the static image whenever a
 # preset or wallpaper name would have selected a dynamic one.
 
 [org.gnome.desktop.background]

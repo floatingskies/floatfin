@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/module-stage-list-v1.json
 # Terminal-first comfort layer: the same integration for bash, zsh and fish
 # (starship prompt, eza / bat / rg / zoxide / atuin, system shortcuts), Fira
-# Code terminal font, and the `float` wizard + cheatsheet that walks beginners
+# Code terminal font, and the `soda` wizard + cheatsheet that walks beginners
 # -> intermediates -> power users.
 #
 # The shell files ship via system-files.yml (files/system -> /) and all three
@@ -16,7 +16,7 @@
 #
 # zsh is installed on every edition (Bluefin ships it; stock Silverblue and
 # Budgie Atomic do not), together with its autosuggestion and syntax
-# highlighting plugins. bash stays the login shell; `float shell set` switches
+# highlighting plugins. bash stays the login shell; `soda shell set` switches
 # it deliberately. All packages are stock Fedora, skip-unavailable keeps the
 # multi-channel matrix building.
 modules:
@@ -28,7 +28,7 @@ modules:
         - zsh
         - zsh-autosuggestions
         - zsh-syntax-highlighting
-        # Loads /usr/share/bash-completion/completions/float (and every other
+        # Loads /usr/share/bash-completion/completions/soda (and every other
         # package completion) in bash. Not present on the minimal bases.
         - bash-completion
         - zoxide

@@ -2,7 +2,7 @@
 # CI guard: fail the image build when an enabled Sky Shell extension does not
 # support the GNOME Shell version of the base image.
 #
-# system-files.yml installs /usr/bin/float-check-extensions early; this module
+# system-files.yml installs /usr/bin/soda-check-extensions early; this module
 # must run after the extension modules (sky-shell, gnome-ui-fixes) so it can
 # read their metadata. Include it near the end of every recipe, and keep it out
 # of the shared feature list only when that list already ends with it.
@@ -11,4 +11,4 @@ modules:
     snippets:
       - |
         set -euo pipefail
-        /usr/bin/float-check-extensions
+        /usr/bin/soda-check-extensions

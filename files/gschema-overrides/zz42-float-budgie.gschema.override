@@ -7,7 +7,7 @@
 # Budgie keeps GNOME's typography and peripheral settings, so the Floatfin
 # fonts, calendar week numbers and touchpad tap-to-click carry over. It does
 # not use GNOME Shell's accent color, and its light/dark switch is the Pocillo
-# GTK theme (`float sky dark|light`), so those keys are deliberately left out.
+# GTK theme (`soda sky dark|light`), so those keys are deliberately left out.
 
 [org.gnome.desktop.wm.preferences]
 titlebar-font='Intel One Mono 11'
@@ -23,7 +23,7 @@ clock-format='12h'
 clock-show-weekday=true
 color-scheme='prefer-dark'
 show-battery-percentage=true
-# Budgie's dark default. `float sky dark|light` switches between the two
+# Budgie's dark default. `soda sky dark|light` switches between the two
 # Pocillo themes; setting it here makes the default explicit even though the
 # base image stores the same value in a session-profile override.
 gtk-theme='Pocillo-dark'
@@ -32,12 +32,12 @@ icon-theme='Papirus'
 [org.gnome.desktop.peripherals.touchpad]
 tap-to-click=true
 
-# The default terminal is the float-terminal wrapper, which execs the first
+# The default terminal is the soda-terminal wrapper, which execs the first
 # terminal that actually exists on this edition (Konsole here, Ptyxis on the
 # GNOME editions). Budgie's labwc bridge reads this key and rewrites its
 # Ctrl+Alt+T binding, so the shortcut can never point at a missing binary.
 [org.gnome.desktop.default-applications.terminal]
-exec='/usr/bin/float-terminal'
+exec='/usr/bin/soda-terminal'
 exec-arg=''
 
 # File choosers: folders first, start in the working directory.
@@ -58,8 +58,8 @@ menu-icon='/usr/share/pixmaps/fedora-logo-icon.png'
 pinned-launchers=['org.kde.dolphin.desktop', 'org.kde.konsole.desktop', 'org.kde.kate.desktop', 'org.mozilla.firefox.desktop', 'org.kde.discover.desktop']
 
 # Budgie 10.10's built-in dark theme, stated explicitly so a future base image
-# cannot flip it. `float budgie dark|light` writes the same key plus the
-# Pocillo GTK theme, and `float sky dark|light` follows it.
+# cannot flip it. `soda budgie dark|light` writes the same key plus the
+# Pocillo GTK theme, and `soda sky dark|light` follows it.
 [com.solus-project.budgie-panel]
 dark-theme=true
 builtin-theme=true

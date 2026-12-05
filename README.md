@@ -4,14 +4,14 @@
 
 My Fedora setup, published in case someone else wants it.
 
-Floatfin is a Fedora Atomic desktop. The whole system is one image, so updates land all at once and a bad one gets rolled back from the boot menu. Underneath it's Bluefin, Bazzite or plain Silverblue, depending on the edition. On top is the stuff I got tired of setting up by hand: a desktop that's already arranged, a terminal that already knows what I want, wallpapers I picked, a boot splash I drew, and a small `float` command for the bits I keep forgetting.
+Floatfin is a Fedora Atomic desktop. The whole system is one image, so updates land all at once and a bad one gets rolled back from the boot menu. Underneath it's Bluefin, Bazzite or plain Silverblue, depending on the edition. On top is the stuff I got tired of setting up by hand: a desktop that's already arranged, a terminal that already knows what I want, wallpapers I picked, a boot splash I drew, and a small `soda` command for the bits I keep forgetting.
 
 It's a hobby project. I build it for myself first and try not to break it.
 
 ## What's in it
 
 - **Sky Shell** — my GNOME setup: dock, blurred panel, clipboard history, tiling, a workspace bar. Already on, already arranged.
-- **A terminal that's ready** — bash, zsh and fish share the same aliases, Starship prompt, zoxide, atuin, fzf, `float` completions and the fox banner at login.
+- **A terminal that's ready** — bash, zsh and fish share the same aliases, Starship prompt, zoxide, atuin, fzf, `soda` completions and the fox banner at login.
 - **Qt that doesn't look wrong** — Qt 6 apps run on Wayland with Adwaita-style frames and read the same fonts and icons as GTK apps.
 - **FUSE, sshfs, NTFS, AppImages** — all there, no extra setup for rootless containers or remote mounts.
 - **Ways to get in** — Cockpit on `https://<host>:9090`, ssh when you want it, and the usual diagnostic tools.
@@ -23,25 +23,34 @@ It's a hobby project. I build it for myself first and try not to break it.
 - **A glitchy fox splash** — twelve frames drawn from `branding/fox.png`, played by Plymouth while it boots.
 - **My MacBooks** — a Budgie image with Broadcom `wl`, the FaceTime HD camera driver, working suspend and no panel flicker on 2012-2017 machines.
 
-## The `float` command
+## The `soda` command
 
-`float` on its own opens a menu with a tour, a workbench, the system tools, day-2 recovery and the desktop controls. The useful shortcuts:
+`soda` on its own opens a menu with a tour, a workbench, the system tools, day-2 recovery and the desktop controls. The useful shortcuts:
 
 ```bash
-float sky                    # wallpaper, accent, theme, dock, focus mode
-float sky list               # my presets
-float sky set adventure      # wallpaper + accent + light/dark, together
-float sky wallpaper tree     # any shipped wallpaper, dynamic ones included
-float sky focus on           # silence notifications, move the dock away
-float shell set zsh          # pick bash, zsh or fish as the login shell
-float fuse mount user@host:/srv ~/mnt/host
-float budgie dark            # Budgie theme and icons
-float status                 # image, updates, failed services
-float update                 # stage the next image, then offer a reboot
-float checkup                # what differs from the stock image
+soda sky                    # wallpaper, accent, theme, dock, focus mode
+soda sky list               # my presets
+soda sky set adventure      # wallpaper + accent + light/dark, together
+soda sky wallpaper tree     # any shipped wallpaper, dynamic ones included
+soda sky focus on           # silence notifications, move the dock away
+soda shell set zsh          # pick bash, zsh or fish as the login shell
+soda fuse mount user@host:/srv ~/mnt/host
+soda budgie dark            # Budgie theme and icons
+soda status                 # image, updates, failed services
+soda update                 # stage the next image, then offer a reboot
+soda checkup                # what differs from the stock image
 ```
 
 The presets are `floating` (default), `outset`, `tree`, `adventure`, `firewatch` and `anime`. They only write user settings, so they work on every edition and survive updates.
+
+### The panel
+
+`soda gui` opens the same thing as a window (or "Soda" in the app grid). It calls the CLI for every button, so the terminal stays the real thing; the window is for the parts a terminal is bad at:
+
+- the shipped wallpapers as a grid you can click, with presets, accent colours and light/dark beside it
+- update, rollback, signature check and the checkup in one place, with their output visible while they run
+- the login shell and the short names as switches
+- and two things that exist because a GUI can: replaying the twelve-frame boot splash, and a wallpaper roulette that spins through the set and lands on one.
 
 ## Sky Shell
 
@@ -67,7 +76,7 @@ Every build checks that the enabled extensions support the GNOME version in that
 
 GTS is the slow, tested one. Latest gets things sooner. The Silverblue images are my backup plan: same tooling, Sky Shell and codecs on stock Fedora, one release behind and without a Universal Blue base.
 
-The Budgie image is experimental and will probably become my main desktop later. It keeps the branding, the terminal setup, the wallpapers and `float`, but not Sky Shell — Budgie is its own desktop. Budgie 10.10 is Wayland-only, so it gets Qt Wayland for Konsole/Dolphin/Kate, the GTK portal for file pickers, `budgie-desktop-view`, `gtklock`, and the codecs. Budgie can't render GNOME's slideshow wallpapers, so it ships the static half of each pair and `float sky` picks that one for you.
+The Budgie image is experimental and will probably become my main desktop later. It keeps the branding, the terminal setup, the wallpapers and `soda`, but not Sky Shell — Budgie is its own desktop. Budgie 10.10 is Wayland-only, so it gets Qt Wayland for Konsole/Dolphin/Kate, the GTK portal for file pickers, `budgie-desktop-view`, `gtklock`, and the codecs. Budgie can't render GNOME's slideshow wallpapers, so it ships the static half of each pair and `soda sky` picks that one for you.
 
 ### MacBook
 
@@ -107,6 +116,6 @@ cosign verify --key cosign.pub ghcr.io/floatingskies/floatfin:gts
 
 ## The latency image
 
-`floatfin:latency` is a tag I keep for testing input and frame delay: kernel settings that favour responsiveness, `preempt=full`, `nowatchdog`, the `latency-performance` profile, and zram with lz4 for small machines. `float latency` runs cyclictest, `systemd-analyze` and the MangoHud setup and writes the results to `~/float-latency-<timestamp>.log`. I haven't published before-and-after numbers, so treat the claims as unproven until you measure on your own hardware.
+`floatfin:latency` is a tag I keep for testing input and frame delay: kernel settings that favour responsiveness, `preempt=full`, `nowatchdog`, the `latency-performance` profile, and zram with lz4 for small machines. `soda latency` runs cyclictest, `systemd-analyze` and the MangoHud setup and writes the results to `~/soda-latency-<timestamp>.log`. I haven't published before-and-after numbers, so treat the claims as unproven until you measure on your own hardware.
 
 The CachyOS kernel, `ananicy-cpp` and the `scx` schedulers aren't in it. They need packaging, Secure Boot answers and real measurements first. See [ROADMAP.md](ROADMAP.md) for what's actually going on.

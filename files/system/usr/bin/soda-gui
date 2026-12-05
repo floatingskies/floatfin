@@ -1,0 +1,808 @@
+#!/usr/bin/python3
+"""soda-gui - the panel behind `soda`.
+
+The command line stays the source of truth: every button here shells out to
+`soda` and shows what it said. What the GUI adds is the part a terminal is bad
+at: seeing the wallpapers, watching the boot splash again, rolling the dice on
+a look, and having update/rollback/checkup in one place with their output
+visible while they run.
+
+Run it with `soda gui`, or from the app grid as "Soda".
+"""
+
+from __future__ import annotations
+
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import threading
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+
+from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+
+APP_ID = "io.github.floatingskies.Soda"
+VERSION = "1.0"
+
+CLI = os.environ.get("SODA_CLI") or shutil.which("soda") or "/usr/bin/soda"
+WALLPAPER_DIR = os.environ.get("SODA_WALLPAPER_DIR", "/usr/share/backgrounds/floatfin")
+SPLASH_FRAMES = os.environ.get(
+    "SODA_SPLASH_FRAMES", "/usr/share/plymouth/themes/floatfin-glitch/frames"
+)
+CHEATSHEET = os.environ.get("SODA_CHEATSHEET", "/usr/share/floatfin/cheatsheet.txt")
+
+IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")
+PRESETS = ["floating", "outset", "tree", "adventure", "firewatch", "anime"]
+ACCENTS = {
+    "blue": "#3584e4",
+    "teal": "#2190a4",
+    "green": "#3a944a",
+    "yellow": "#d4a10c",
+    "orange": "#ed5b00",
+    "red": "#e01b24",
+    "pink": "#e8329a",
+    "purple": "#9141ac",
+    "slate": "#6f8396",
+}
+
+FOX_SAYS = [
+    "There is no dnf here. The system is a picture; you paint a new one.",
+    "Break it, reboot, pick the old entry in the boot menu. That is the whole trick.",
+    "Homebrew installs into your home folder, so updates never take it away.",
+    "`soda sky random` is faster than scrolling a wallpaper site.",
+    "A distrobox keeps the mess out of the image. Same home, different root.",
+    "Ctrl+Alt+T works on every edition. It is the only hotkey I never remap.",
+    "If a build fails, the tag does not move. You keep booting the old one.",
+    "Super+Shift+V is clipboard history. Nobody remembers the first time.",
+    "The splash is twelve frames of me falling apart and reassembling. Same as a bad upgrade.",
+    "Flatpak for apps, Homebrew for tools, distrobox for everything else.",
+]
+
+
+def mascot_path():
+    for candidate in (
+        os.environ.get("SODA_MASCOT", ""),
+        f"/usr/share/icons/hicolor/512x512/apps/{APP_ID}.png",
+        "/usr/share/pixmaps/floatfin-fox.png",
+    ):
+        if candidate and os.path.exists(candidate):
+            return candidate
+    return ""
+
+
+def run_cli(*args, timeout=90):
+    """Run `soda ...` and return (status, combined output)."""
+    try:
+        done = subprocess.run(
+            [CLI, *args],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 1, f"{exc}\n"
+    return done.returncode, (done.stdout + done.stderr).strip()
+
+
+def cli_in_background(args, on_done):
+    """Run `soda ...` off the main loop, then hand the result back on it."""
+
+    def work():
+        status, output = run_cli(*args)
+        GLib.idle_add(on_done, status, output)
+
+    threading.Thread(target=work, daemon=True).start()
+
+
+def wallpaper_entries():
+    """(display name, path) for every shipped wallpaper, dynamic ones included."""
+    if not os.path.isdir(WALLPAPER_DIR):
+        return []
+    entries = []
+    for directory in (WALLPAPER_DIR, os.path.join(WALLPAPER_DIR, "dynamic")):
+        if not os.path.isdir(directory):
+            continue
+        for name in sorted(os.listdir(directory)):
+            path = os.path.join(directory, name)
+            if name.endswith(IMAGE_SUFFIXES) or name.endswith(".xml"):
+                entries.append((os.path.splitext(name)[0], path))
+    return entries
+
+
+def preview_for(path):
+    """A picture we can actually draw. Budgie's dynamic XMLs are not one."""
+    if not path.endswith(".xml"):
+        return path
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as handle:
+            text = handle.read()
+    except OSError:
+        return ""
+    match = re.search(r"<file>\s*([^<]+?\.(?:jpg|jpeg|png|webp))", text)
+    if not match:
+        return ""
+    candidate = os.path.join(os.path.dirname(path), match.group(1).strip())
+    return candidate if os.path.exists(candidate) else ""
+
+
+def splash_frame_paths():
+    if not os.path.isdir(SPLASH_FRAMES):
+        return []
+    return [
+        os.path.join(SPLASH_FRAMES, name)
+        for name in sorted(os.listdir(SPLASH_FRAMES))
+        if name.endswith(".png")
+    ]
+
+
+class WallpaperTile(Gtk.Box):
+    """A wallpaper thumbnail. FlowBox gives us FlowBoxChild, so keep the data here."""
+
+    def __init__(self, name, path):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.stem = name
+        self.path = path
+        self.append(thumb(preview_for(path), 200, 118))
+        label = Gtk.Label(label=name.replace("-", " ").replace("_", " "))
+        label.set_max_width_chars(22)
+        label.add_css_class("caption")
+        self.append(label)
+
+
+def thumb(path, width, height):
+    """A rounded little picture, or a flat placeholder when there is none."""
+    picture = Gtk.Picture(can_shrink=True)
+    picture.set_content_fit(Gtk.ContentFit.COVER)
+    picture.set_size_request(width, height)
+    picture.add_css_class("thumb")
+    if path:
+        picture.set_filename(path)
+    return picture
+
+
+class SodaWindow(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app)
+        self.set_title("Soda")
+        self.set_default_size(980, 740)
+
+        self.header = Adw.HeaderBar()
+        self.stack = Adw.ViewStack()
+        self.switcher = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
+        self.header.set_title_widget(self.switcher)
+        self.header.pack_end(self._about_button())
+
+        self.toasts = Adw.ToastOverlay()
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(self.header)
+        toolbar.set_content(self.stack)
+        self.toasts.set_child(toolbar)
+        self.set_content(self.toasts)
+
+        self.page_names = ["home"]
+        self.stack.add_titled(self._home_page(), "home", "Home")
+        self.stack.add_titled(self._look_page(), "look", "Look")
+        self.page_names.append("look")
+        self.stack.add_titled(self._terminal_page(), "terminal", "Terminal")
+        self.page_names.append("terminal")
+        self.stack.add_titled(self._system_page(), "system", "System")
+        self.page_names.append("system")
+        self.stack.add_titled(self._fun_page(), "fun", "Fun")
+        self.page_names.append("fun")
+
+        self._load_identity()
+
+    # -- chrome ---------------------------------------------------------
+
+    def _about_button(self):
+        button = Gtk.Button()
+        button.set_icon_name("open-menu-symbolic")
+        button.add_css_class("flat")
+        button.set_tooltip_text("About Soda")
+        button.connect("clicked", self._show_about)
+        return button
+
+    def _show_about(self, _button):
+        if hasattr(Adw, "AboutDialog"):
+            dialog = Adw.AboutDialog()
+            dialog.set_application_icon(APP_ID)
+            dialog.set_version(VERSION)
+            dialog.set_developer_name("floatingskies")
+            dialog.set_comments(
+                "The panel behind the soda command: wallpapers, shells, updates and the fox."
+            )
+            dialog.set_website("https://github.com/floatingskies/floatfin")
+            dialog.set_issue_url("https://github.com/floatingskies/floatfin/issues")
+            dialog.set_application_name("Soda")
+            dialog.present(self)
+            return
+        about = Gtk.AboutDialog()
+        about.set_program_name("Soda")
+        about.set_version(VERSION)
+        about.set_comments("The panel behind the soda command.")
+        about.set_website("https://github.com/floatingskies/floatfin")
+        about.set_logo_icon_name(APP_ID)
+        about.present(self)
+
+    def toast(self, text):
+        self.toasts.add_toast(Adw.Toast.new(text))
+
+    def _load_identity(self):
+        def done(_status, output):
+            if self.identity is not None:
+                self.identity.set_text(output or "soda version printed nothing.")
+            return False
+
+        cli_in_background(["version"], done)
+
+    # -- home -----------------------------------------------------------
+
+    def _home_page(self):
+        page = Adw.PreferencesPage()
+
+        top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        top.set_margin_top(36)
+        top.set_margin_bottom(18)
+        top.set_margin_start(24)
+        top.set_margin_end(24)
+
+        art = thumb(mascot_path(), 168, 168)
+        art.set_halign(Gtk.Align.CENTER)
+        top.append(art)
+
+        wordmark = Gtk.Label(label="soda")
+        wordmark.add_css_class("title-1")
+        top.append(wordmark)
+
+        blurb = Gtk.Label(
+            label="Floatfin's knobs, without typing them.\n"
+            "Everything here is the same `soda` command you already have.",
+            justify=Gtk.Justification.CENTER,
+        )
+        blurb.add_css_class("dim-label")
+        top.append(blurb)
+
+        self.identity = Gtk.Label(label="reading the image…")
+        self.identity.set_selectable(True)
+        self.identity.set_justify(Gtk.Justification.LEFT)
+        self.identity.add_css_class("monospace")
+        self.identity.add_css_class("dim-label")
+        frame = Gtk.Frame()
+        frame.set_child(self.identity)
+        frame.set_margin_top(12)
+        holder = Adw.Clamp(maximum_size=620)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.append(frame)
+        holder.set_child(box)
+        top.append(holder)
+
+        quick = Gtk.Box(spacing=8)
+        quick.set_halign(Gtk.Align.CENTER)
+        quick.set_margin_top(6)
+        check = Gtk.Button(label="Run a checkup")
+        check.add_css_class("suggested-action")
+        check.connect(
+            "clicked",
+            lambda _b: (self.switcher_stack("system"), self.run_checkup()),
+        )
+        look = Gtk.Button(label="Change the look")
+        look.connect("clicked", lambda _b: self.switcher_stack("look"))
+        fun = Gtk.Button(label="Something fun")
+        fun.connect("clicked", lambda _b: self.switcher_stack("fun"))
+        quick.append(check)
+        quick.append(look)
+        quick.append(fun)
+        top.append(quick)
+
+        group = Adw.PreferencesGroup()
+        group.add(top)
+        page.add(group)
+        return page
+
+    def switcher_stack(self, name):
+        self.stack.set_visible_child_name(name)
+
+    # -- look -----------------------------------------------------------
+
+    def _look_page(self):
+        page = Adw.PreferencesPage()
+
+        presets = Adw.PreferencesGroup(
+            title="Presets",
+            description="Wallpaper, accent and light or dark, in one move.",
+        )
+        row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        row.set_margin_top(10)
+        row.set_margin_bottom(10)
+        flow = Gtk.FlowBox()
+        flow.set_selection_mode(Gtk.SelectionMode.NONE)
+        flow.set_max_children_per_line(4)
+        flow.set_column_spacing(8)
+        flow.set_row_spacing(8)
+        for preset in PRESETS:
+            flow.append(self._preset_button(preset))
+        row.append(flow)
+
+        actions = Gtk.Box(spacing=8)
+        surprise = Gtk.Button(label="Surprise me")
+        surprise.connect("clicked", lambda _b: self.sky("random", "Random look applied."))
+        reset = Gtk.Button(label="Back to default")
+        reset.connect("clicked", lambda _b: self.sky("reset", "Back to the edition default."))
+        actions.append(surprise)
+        actions.append(reset)
+        row.append(actions)
+        presets.add(row)
+        page.add(presets)
+
+        accents = Adw.PreferencesGroup(
+            title="Accent",
+            description="GNOME's accent colour. Budgie ignores this one.",
+        )
+        accent_flow = Gtk.FlowBox()
+        accent_flow.set_selection_mode(Gtk.SelectionMode.NONE)
+        accent_flow.set_max_children_per_line(9)
+        accent_flow.set_column_spacing(8)
+        accent_flow.set_margin_top(10)
+        accent_flow.set_margin_bottom(10)
+        for name, colour in ACCENTS.items():
+            accent_flow.append(self._accent_button(name, colour))
+        accents.add(accent_flow)
+        page.add(accents)
+
+        scheme = Adw.PreferencesGroup(title="Light or dark")
+        scheme_row = Gtk.Box(spacing=8)
+        scheme_row.set_margin_top(10)
+        scheme_row.set_margin_bottom(10)
+        light = Gtk.Button(label="Light")
+        light.connect("clicked", lambda _b: self.sky("light", "Light mode."))
+        dark = Gtk.Button(label="Dark")
+        dark.connect("clicked", lambda _b: self.sky("dark", "Dark mode."))
+        scheme_row.append(light)
+        scheme_row.append(dark)
+        scheme.add(scheme_row)
+        page.add(scheme)
+
+        wallpapers = Adw.PreferencesGroup(
+            title="Wallpapers",
+            description="Everything the image ships. The ones with a sun on them shift with the day.",
+        )
+        flow = Gtk.FlowBox()
+        flow.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        flow.set_activate_on_single_click(True)
+        flow.set_max_children_per_line(4)
+        flow.set_column_spacing(8)
+        flow.set_row_spacing(8)
+        flow.set_margin_top(10)
+        flow.set_margin_bottom(10)
+        entries = wallpaper_entries()
+        if not entries:
+            empty = Gtk.Label(label=f"No wallpapers under {WALLPAPER_DIR}.")
+            empty.add_css_class("dim-label")
+            wallpapers.add(empty)
+        for name, path in entries:
+            flow.append(WallpaperTile(name, path))
+        flow.connect("child-activated", self._wallpaper_activated)
+        wallpapers.add(flow)
+        page.add(wallpapers)
+        return page
+
+    def _preset_button(self, preset):
+        button = Gtk.Button(label=preset)
+        button.connect("clicked", lambda _b, p=preset: self.sky("set", f"Preset {p} applied.", p))
+        return button
+
+    def _accent_button(self, name, colour):
+        button = Gtk.Button()
+        button.set_tooltip_text(name)
+        button.add_css_class("accent-swatch")
+        button.add_css_class(f"accent-{name}")
+        button.connect("clicked", lambda _b: self.sky("accent", f"Accent: {name}.", name))
+        return button
+
+    def _wallpaper_activated(self, _flow, child):
+        tile = child.get_child()
+        if not isinstance(tile, WallpaperTile):
+            return
+        stem = tile.stem
+        self.sky("wallpaper", f"{stem.replace('-', ' ')} is on the desktop.", stem)
+
+    def sky(self, command, message, value=None):
+        args = ["sky", command]
+        if value:
+            args.append(value)
+
+        def done(status, output):
+            self.toast(message if status == 0 else (output or "That did not work."))
+            return False
+
+        cli_in_background(args, done)
+
+    # -- terminal -------------------------------------------------------
+
+    def _terminal_page(self):
+        page = Adw.PreferencesPage()
+
+        shell_group = Adw.PreferencesGroup(
+            title="Login shell",
+            description="The tools are the same in all three; only the prompt and syntax change.",
+        )
+        for shell in ("bash", "zsh", "fish"):
+            row = Adw.ActionRow(title=shell)
+            use = Gtk.Button(label="Use")
+            use.add_css_class("flat")
+            use.connect("clicked", lambda _b, s=shell: self._set_shell(s))
+            row.add_suffix(use)
+            shell_group.add(row)
+        page.add(shell_group)
+
+        names = Adw.PreferencesGroup(
+            title="Short names",
+            description="eza, bat, rg and friends replacing ls, cat and grep. The tools stay either way.",
+        )
+        self.alias_row = Adw.SwitchRow(title="Short names on", active=True)
+        self.alias_row.connect("notify::active", self._aliases_toggled)
+        names.add(self.alias_row)
+        page.add(names)
+
+        reference = Adw.PreferencesGroup(title="Reference")
+        sheet = Adw.ActionRow(
+            title="The whole cheatsheet",
+            subtitle="Beginner tour, workbench and power tools, in one page.",
+        )
+        open_sheet = Gtk.Button(label="Read")
+        open_sheet.add_css_class("flat")
+        open_sheet.connect("clicked", lambda _b: self.show_text("Cheatsheet", self._cheatsheet()))
+        sheet.add_suffix(open_sheet)
+        reference.add(sheet)
+
+        banner = Adw.ActionRow(
+            title="Replay the fox banner",
+            subtitle="The fastfetch card that greets a new login shell.",
+        )
+        show_banner = Gtk.Button(label="Show")
+        show_banner.add_css_class("flat")
+        show_banner.connect("clicked", self._show_banner)
+        banner.add_suffix(show_banner)
+        reference.add(banner)
+        page.add(reference)
+        return page
+
+    def _set_shell(self, shell):
+        def done(status, output):
+            self.toast(output.splitlines()[-1] if output else f"{shell} selected.")
+            return False
+
+        cli_in_background(["shell", "set", shell], done)
+
+    def _aliases_toggled(self, row, _param):
+        state = "on" if row.get_active() else "off"
+
+        def done(status, output):
+            self.toast(output or f"Short names {state}.")
+            return False
+
+        cli_in_background(["shell", "aliases", state], done)
+
+    def _cheatsheet(self):
+        try:
+            with open(CHEATSHEET, encoding="utf-8") as handle:
+                return handle.read()
+        except OSError:
+            return f"Could not read {CHEATSHEET}."
+
+    def _show_banner(self, _button):
+        def done(status, output):
+            self.show_text("fox banner", output or "fastfetch printed nothing.")
+            return False
+
+        cli_in_background(["fetch"], done)
+
+    def show_text(self, title, text):
+        dialog = Gtk.Window(transient_for=self, title=title, default_width=760, default_height=560)
+        view = Gtk.TextView(editable=False, monospace=True, cursor_visible=False)
+        view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        view.get_buffer().set_text(text)
+        view.set_margin_top(12)
+        view.set_margin_bottom(12)
+        view.set_margin_start(12)
+        view.set_margin_end(12)
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_child(view)
+        header = Adw.HeaderBar()
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(header)
+        toolbar.set_content(scroll)
+        dialog.set_content(toolbar)
+        dialog.present()
+
+    # -- system ---------------------------------------------------------
+
+    def _system_page(self):
+        page = Adw.PreferencesPage()
+
+        manage = Adw.PreferencesGroup(
+            title="This machine",
+            description="Images replace whole systems, so a bad one is a boot menu away from being undone.",
+        )
+        self.add_row(manage, "Stage the next image", "Download and stage it; reboot when you feel like it.", "Update", self.run_update)
+        self.add_row(manage, "Verify the signature", "cosign against the key that ships in the image.", "Verify", self.run_verify)
+        self.add_row(manage, "Roll back a deployment", "Boot the previous image after a bad update.", "Roll back", self.run_rollback)
+        page.add(manage)
+
+        health = Adw.PreferencesGroup(title="Health")
+        self.add_row(
+            health,
+            "Checkup",
+            "What differs from the stock image: services, packages, key, timers, extensions.",
+            "Run",
+            self.run_checkup,
+        )
+        self.add_row(health, "Status", "Image, desktop, shell, update timer, failed units.", "Show", self.run_status)
+        page.add(health)
+
+        output_group = Adw.PreferencesGroup(title="Output")
+        self.spinner = Gtk.Spinner()
+        self.output = Gtk.TextView(editable=False, monospace=True, cursor_visible=False)
+        self.output.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        self.output.set_margin_top(10)
+        self.output.set_margin_bottom(10)
+        self.output.set_margin_start(10)
+        self.output.set_margin_end(10)
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_child(self.output)
+        scroll.set_min_content_height(300)
+        scroll.set_has_frame(True)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        box.append(self.spinner)
+        box.append(scroll)
+        output_group.add(box)
+        page.add(output_group)
+        return page
+
+    def add_row(self, group, title, subtitle, button_label, callback):
+        row = Adw.ActionRow(title=title, subtitle=subtitle)
+        button = Gtk.Button(label=button_label)
+        button.add_css_class("flat")
+        button.connect("clicked", lambda _b: callback())
+        row.add_suffix(button)
+        group.add(row)
+
+    def clear_output(self):
+        self.output.get_buffer().set_text("")
+
+    def append_output(self, text):
+        buffer = self.output.get_buffer()
+        buffer.insert(buffer.get_end_iter(), text)
+        return False
+
+    def stream(self, args, label):
+        """Run a command that takes a while and stream its output into the page."""
+        self.clear_output()
+        self.append_output(f"$ {' '.join(args)}\n\n")
+        self.spinner.start()
+
+        def work():
+            try:
+                process = subprocess.Popen(
+                    args,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    bufsize=1,
+                )
+            except OSError as exc:
+                GLib.idle_add(self.append_output, f"{exc}\n")
+                GLib.idle_add(self._stream_finished, label, 1)
+                return
+            if process.stdout is not None:
+                for line in process.stdout:
+                    GLib.idle_add(self.append_output, line)
+            GLib.idle_add(self._stream_finished, label, process.wait())
+
+        threading.Thread(target=work, daemon=True).start()
+        self.switcher_stack("system")
+
+    def _stream_finished(self, label, status):
+        self.spinner.stop()
+        self.append_output(f"\n[{label}: {'ok' if status == 0 else f'failed ({status})'}]\n")
+        return False
+
+    def _privileged(self, args):
+        if shutil.which("pkexec"):
+            return ["pkexec", CLI, *args]
+        return [CLI, *args]
+
+    def run_checkup(self):
+        self.stream([CLI, "checkup"], "checkup")
+
+    def run_status(self):
+        self.stream([CLI, "status"], "status")
+
+    def run_verify(self):
+        self.stream([CLI, "verify"], "verify")
+
+    def run_update(self):
+        self.stream(self._privileged(["update"]), "update")
+
+    def run_rollback(self):
+        self.stream(self._privileged(["rollback"]), "rollback")
+
+    # -- fun ------------------------------------------------------------
+
+    def _fun_page(self):
+        page = Adw.PreferencesPage()
+
+        splash = Adw.PreferencesGroup(
+            title="The boot splash",
+            description="It is twelve frames of the fox falling apart and reassembling. "
+            "This is the actual animation from the image, not a mockup.",
+        )
+        splash_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        splash_box.set_margin_top(12)
+        splash_box.set_margin_bottom(12)
+        self.splash_art = thumb(mascot_path(), 220, 220)
+        self.splash_art.set_halign(Gtk.Align.CENTER)
+        splash_box.append(self.splash_art)
+        self.splash_label = Gtk.Label(label="frame 0 of 0")
+        self.splash_label.add_css_class("caption")
+        self.splash_label.add_css_class("dim-label")
+        splash_box.append(self.splash_label)
+        play = Gtk.Button(label="Play it again")
+        play.set_halign(Gtk.Align.CENTER)
+        play.connect("clicked", self._play_splash)
+        splash_box.append(play)
+        splash.add(splash_box)
+        page.add(splash)
+
+        roulette = Adw.PreferencesGroup(
+            title="Wallpaper roulette",
+            description="Cycles the shipped set, slows down and lands on one. Keep it or spin again.",
+        )
+        wheel_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        wheel_box.set_margin_top(12)
+        wheel_box.set_margin_bottom(12)
+        self.wheel_art = thumb("", 420, 236)
+        self.wheel_art.set_halign(Gtk.Align.CENTER)
+        wheel_box.append(self.wheel_art)
+        self.wheel_label = Gtk.Label(label="Pick a wallpaper. Any wallpaper.")
+        self.wheel_label.add_css_class("dim-label")
+        wheel_box.append(self.wheel_label)
+        wheel_buttons = Gtk.Box(spacing=8)
+        wheel_buttons.set_halign(Gtk.Align.CENTER)
+        self.spin_button = Gtk.Button(label="Spin")
+        self.spin_button.add_css_class("suggested-action")
+        self.spin_button.connect("clicked", self._spin)
+        self.keep_button = Gtk.Button(label="Keep this one")
+        self.keep_button.set_sensitive(False)
+        self.keep_button.connect("clicked", self._keep_spin)
+        wheel_buttons.append(self.spin_button)
+        wheel_buttons.append(self.keep_button)
+        wheel_box.append(wheel_buttons)
+        roulette.add(wheel_box)
+        page.add(roulette)
+
+        fox = Adw.PreferencesGroup(title="Fox says")
+        self.fox_label = Gtk.Label(label=random.choice(FOX_SAYS), wrap=True)
+        self.fox_label.set_margin_top(12)
+        self.fox_label.set_margin_bottom(12)
+        self.fox_label.set_halign(Gtk.Align.START)
+        fox.add(self.fox_label)
+        say = Gtk.Button(label="Another one")
+        say.set_halign(Gtk.Align.START)
+        say.set_margin_bottom(12)
+        say.connect("clicked", lambda _b: self.fox_label.set_text(random.choice(FOX_SAYS)))
+        fox.add(say)
+        page.add(fox)
+
+        self._wheel_timer = 0
+        self._wheel_entry = None
+        self._splash_timer = 0
+        self._splash_index = 0
+        return page
+
+    def _play_splash(self, _button):
+        frames = splash_frame_paths()
+        if not frames:
+            self.toast(f"No frames under {SPLASH_FRAMES}.")
+            return
+        if self._splash_timer:
+            GLib.source_remove(self._splash_timer)
+        self._splash_frames = frames
+        self._splash_index = 0
+        self._splash_timer = GLib.timeout_add(85, self._splash_tick)
+
+    def _splash_tick(self):
+        frames = self._splash_frames
+        if self._splash_index >= len(frames):
+            self._splash_timer = 0
+            return False
+        self.splash_art.set_filename(frames[self._splash_index])
+        self.splash_label.set_text(f"frame {self._splash_index + 1} of {len(frames)}")
+        self._splash_index += 1
+        return True
+
+    def _spin(self, _button):
+        entries = [entry for entry in wallpaper_entries() if preview_for(entry[1])]
+        if not entries:
+            self.toast(f"No wallpapers under {WALLPAPER_DIR}.")
+            return
+        if self._wheel_timer:
+            GLib.source_remove(self._wheel_timer)
+        self._spin_pool = entries
+        self._spin_steps = 0
+        self.keep_button.set_sensitive(False)
+        self.spin_button.set_sensitive(False)
+        self.wheel_label.set_text("spinning…")
+        self._wheel_timer = GLib.timeout_add(45, self._spin_tick)
+
+    def _spin_tick(self):
+        self._spin_steps += 1
+        entry = random.choice(self._spin_pool)
+        self._wheel_entry = entry
+        picture = preview_for(entry[1])
+        if picture:
+            self.wheel_art.set_filename(picture)
+        self.wheel_label.set_text(entry[0].replace("-", " "))
+        if self._spin_steps >= 26:
+            self._wheel_timer = 0
+            self.spin_button.set_sensitive(True)
+            self.keep_button.set_sensitive(True)
+            return False
+        return True
+
+    def _keep_spin(self, _button):
+        if not self._wheel_entry:
+            return
+        name = self._wheel_entry[0]
+        stem = name.rsplit(".", 1)[0] if name.endswith(".xml") else name
+        self.sky("wallpaper", f"{stem.replace('-', ' ')} is on the desktop.", stem)
+        self.wheel_label.set_text(f"{stem.replace('-', ' ')} — done")
+
+
+class SodaApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=0)
+        self.self_test = "--self-test" in sys.argv
+
+    def do_activate(self):
+        window = SodaWindow(self)
+        window.present()
+        if self.self_test:
+            names = window.page_names
+            print(f"soda-gui self-test: pages={','.join(names)} cli={CLI}")
+            print(f"soda-gui self-test: wallpapers={len(wallpaper_entries())} "
+                  f"splash_frames={len(splash_frame_paths())}")
+            GLib.timeout_add(250, self.quit)
+
+
+def main():
+    Adw.init()
+    provider = Gtk.CssProvider()
+    swatches = "".join(
+        f"button.accent-{name} {{ background: {colour}; }}" for name, colour in ACCENTS.items()
+    )
+    provider.load_from_data(
+        (
+            ".thumb { border-radius: 10px; background-color: alpha(currentColor, 0.08); }"
+            "button.accent-swatch { min-width: 26px; min-height: 26px; border-radius: 999px;"
+            " padding: 0; border: none; }"
+            + swatches
+        ).encode()
+    )
+    Gtk.StyleContext.add_provider_for_display(
+        Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+    return SodaApp().run([a for a in sys.argv if a != "--self-test"])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

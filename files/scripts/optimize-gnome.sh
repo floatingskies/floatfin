@@ -36,7 +36,7 @@ bloat_packages=(
     gnome-taquin
     gnome-tetravex
     # gnome-tour is deliberately NOT removed: application-rpms.yml installs it
-    # for first-timers and the `float` wizard launches it from the easy tour.
+    # for first-timers and the `soda` wizard launches it from the easy tour.
     gnome-user-docs
     hitori
     iagno
