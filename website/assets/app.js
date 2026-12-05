@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var REPO = "arikcnovais/floatfin";
+  var REPO = "floatingskies/floatfin";
   var API = "https://api.github.com/repos/" + REPO;
   var ISO_WORKFLOW = "build-iso.yml";
 

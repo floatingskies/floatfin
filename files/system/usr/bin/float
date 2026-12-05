@@ -3,11 +3,11 @@
 #
 #   new to Linux?   step 1 -> the beginner tour
 #   want a toolbox? step 2 -> the workbench
-#   power user?     step 3 -> system power tools, day-2 actions, doctor
+#   power user?     step 3 -> system power tools, day-2 actions, checkup
 #
 # Run `float --cheatsheet` to print the whole thing, or `float help`.
 # Subcommands: status, update, rollback, rebase [image], verify [image],
-# doctor, gaming, latency, sky [preset|wallpaper|accent|focus],
+# checkup, gaming, latency, sky [preset|wallpaper|accent|focus],
 # shell [set|aliases], integration [qt|portals|fuse],
 # fuse [mount|unmount], budgie [dark|light|icons], version.
 # They are the same actions the wizard offers.
@@ -18,7 +18,7 @@ FLOATFIN_CLI_VERSION=2.0
 
 CHEATSHEET="${FLOATFIN_CHEATSHEET:-/usr/share/floatfin/cheatsheet.txt}"
 COCKPIT_URL="https://localhost:9090"
-IMAGE_REPO="${FLOATFIN_IMAGE_REPO:-ghcr.io/arikcnovais/floatfin}"
+IMAGE_REPO="${FLOATFIN_IMAGE_REPO:-ghcr.io/floatingskies/floatfin}"
 SIGNING_KEY="${FLOATFIN_SIGNING_KEY:-/etc/pki/containers/floatfin.pub}"
 WALLPAPER_DIR="${FLOATFIN_WALLPAPER_DIR:-/usr/share/backgrounds/floatfin}"
 # sha256 of the repository's cosign.pub at build time. A different value in
@@ -92,7 +92,7 @@ banner() {
         "║                                                              ║" \
         "║   new here?       step 1 →  the easy tour                    ║" \
         "║   set up shop?    step 2 →  the workbench                    ║" \
-        "║   take control?   step 3 →  power tools, day-2, doctor       ║" \
+        "║   take control?   step 3 →  power tools, day-2, checkup      ║" \
         "╚══════════════════════════════════════════════════════════════╝"
 }
 
@@ -278,9 +278,9 @@ Rebase targets:
   $IMAGE_REPO:gts                          production / enterprise
   $IMAGE_REPO:stable                       daily driver
   $IMAGE_REPO:latest                       newest features
-  ghcr.io/arikcnovais/floatite:latest      gaming / handheld
-  ghcr.io/arikcnovais/floatfin-silverblue:stable
-  ghcr.io/arikcnovais/floatfin-silverblue:gts
+  ghcr.io/floatingskies/floatite:latest      gaming / handheld
+  ghcr.io/floatingskies/floatfin-silverblue:stable
+  ghcr.io/floatingskies/floatfin-silverblue:gts
   $IMAGE_REPO:budgie                         experimental Budgie edition
   $IMAGE_REPO:macbook                        Budgie edition for MacBook 2012-2017
 EOF
@@ -331,11 +331,11 @@ verify_signature() {
     cosign verify --key "$SIGNING_KEY" "$image"
 }
 
-doctor() {
+checkup() {
     local problems=0 found=0 unit state key timer failed output
     local -a missing=()
 
-    printf '\n== float doctor ==\n'
+    printf '\n== float checkup ==\n'
     printf 'Compares this system with the stock image it was built from.\n'
 
     printf '\nIntentional trims (disabled or masked units):\n'
@@ -1752,7 +1752,7 @@ menu() {
         "  wizard@floatfin — pick a path:" \
         "" \
         "  1) The easy tour          4) Day-2 & recovery" \
-        "  2) The workbench          5) float doctor" \
+        "  2) The workbench          5) float checkup" \
         "  3) System power tools     6) Gaming" \
         "" \
         "  7) Sky Shell              8) fastfetch (this machine)" \
@@ -1775,7 +1775,7 @@ case "${1:-}" in
             "  float rebase [image]    switch to another image, signature enforced" \
             "  float rollback          boot the previous deployment" \
             "  float update            stage the next image, then offer a reboot" \
-            "  float doctor            degradation report vs the stock image" \
+            "  float checkup           degradation report vs the stock image" \
             "  float gaming            launch options and installed gaming tools" \
             "  float latency           latency/frametime/boot-time harness" \
             "  float sky [command]     Sky Shell presets, wallpapers, accent, focus" \
@@ -1811,8 +1811,8 @@ case "${1:-}" in
     budgie)
         shift || true
         budgie "$@"; exit $? ;;
-    doctor)
-        doctor; exit 0 ;;
+    checkup)
+        checkup; exit 0 ;;
     rollback)
         rollback; exit 0 ;;
     rebase)
@@ -1851,7 +1851,7 @@ while (( loop )); do
         2) workbench ;;
         3) power ;;
         4) day2 ;;
-        5) doctor ;;
+        5) checkup ;;
         6) gaming ;;
         7) sky_menu ;;
         8) fetch ;;

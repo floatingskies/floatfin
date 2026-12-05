@@ -1,7 +1,7 @@
 # bash completion for float(1) — installed system-wide, so every user gets it.
 # Loaded automatically by bash-completion from /usr/share/bash-completion.
 
-_float_commands="status verify rebase rollback update doctor gaming latency sky shell integration fuse budgie fetch help version"
+_float_commands="status verify rebase rollback update checkup gaming latency sky shell integration fuse budgie fetch help version"
 
 _float_sky_commands="status list set wallpaper accent dark light random focus reset help"
 _float_sky_presets="floating outset tree adventure firewatch anime"
@@ -87,7 +87,7 @@ _float() {
             COMPREPLY=( $(compgen -W "gts stable latest budgie silverblue silverblue-gts" -- "$cur") )
             ;;
         verify|cosign)
-            COMPREPLY=( $(compgen -W "ghcr.io/arikcnovais/floatfin:latest ghcr.io/arikcnovais/floatfin:budgie" -- "$cur") )
+            COMPREPLY=( $(compgen -W "ghcr.io/floatingskies/floatfin:latest ghcr.io/floatingskies/floatfin:budgie" -- "$cur") )
             ;;
     esac
 }

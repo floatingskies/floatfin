@@ -1,7 +1,7 @@
 # fish completion for float(1) — installed in vendor_completions.d, so it is
 # picked up automatically by every fish session.
 
-set -l float_commands status verify rebase rollback update doctor gaming latency sky shell integration fuse budgie fetch help version
+set -l float_commands status verify rebase rollback update checkup gaming latency sky shell integration fuse budgie fetch help version
 
 # Wallpaper names offered by `float sky wallpaper`.
 function __float_wallpapers
@@ -22,7 +22,7 @@ complete -c float -n "not __fish_seen_subcommand_from $float_commands" \
 complete -c float -n "not __fish_seen_subcommand_from $float_commands" \
     -a "update" -d "Download and stage the next image, then offer a reboot"
 complete -c float -n "not __fish_seen_subcommand_from $float_commands" \
-    -a "doctor" -d "Degradation report vs the stock image"
+    -a "checkup" -d "Degradation report vs the stock image"
 complete -c float -n "not __fish_seen_subcommand_from $float_commands" \
     -a "gaming" -d "Launch options and installed gaming tools"
 complete -c float -n "not __fish_seen_subcommand_from $float_commands" \

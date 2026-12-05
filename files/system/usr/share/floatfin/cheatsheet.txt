@@ -58,12 +58,12 @@ The immutable core, driven from the terminal:
 
   • Full status summary ................... float status
   • Stage the next image .................. float update
-  • Health check vs the stock image ....... float doctor
+  • Health check vs the stock image ...... float checkup
   • See what you're running ............... bootc status
   • Manual upgrade ........................ sudo bootc upgrade
   • Rebase to another image ................ sudo bootc switch <image>
   • Roll back after a bad boot ............. sudo bootc rollback  (then reboot)
-  • Verify image signatures ................ cosign verify --key cosign.pub ghcr.io/arikcnovais/floatfin:gts
+  • Verify image signatures ................ cosign verify --key cosign.pub ghcr.io/floatingskies/floatfin:gts
   • Audit enabled services ................. systemctl list-unit-files --state=enabled
   • Inspect RAM footprints ................. systemd-analyze blame | head;  journalctl --disk-usage
   • Firewall .............................. sudo firewall-cmd --list-all
@@ -77,7 +77,7 @@ The immutable core, driven from the terminal:
   floatfin build rather than rpm-ostree layering.
 
   Day-2 actions live in the same wizard: `float status`, `float verify`,
-  `float rebase`, `float rollback`, and `float doctor` for a degradation report
+  `float rebase`, `float rollback`, and `float checkup` for a degradation report
   (disabled units, missing packages, signing-key rotation, extension support).
 
 

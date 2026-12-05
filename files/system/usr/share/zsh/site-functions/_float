@@ -10,7 +10,7 @@ _float() {
     'rebase:switch to another image, signature enforced'
     'rollback:boot the previous deployment'
     'update:download and stage the next image, then offer a reboot'
-    'doctor:degradation report vs the stock image'
+    'checkup:degradation report vs the stock image'
     'gaming:launch options and installed gaming tools'
     'latency:latency/frametime/boot-time harness'
     'sky:Sky Shell presets, wallpapers, accent, focus'

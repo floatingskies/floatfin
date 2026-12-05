@@ -8,7 +8,7 @@
 #
 # Generates an offline ISO locally with the build-container-installer image.
 # The source registry can be overridden with IMAGE_REPO (default: the GitHub
-# owner of this checkout, or arikcnovais when that cannot be detected).
+# owner of this checkout, or floatingskies when that cannot be detected).
 
 set -euo pipefail
 
@@ -24,7 +24,7 @@ Usage: ./download-iso.sh [IMAGE_NAME] [IMAGE_TAG]
                  gts, latest, or a floatite / floatfin-silverblue tag
 
 Environment:
-  IMAGE_REPO   registry namespace, e.g. ghcr.io/arikcnovais
+  IMAGE_REPO   registry namespace, e.g. ghcr.io/floatingskies
   OUTPUT_DIR   output directory (default: ./output)
   VARIANT      installer variant (default: Silverblue)
 
@@ -57,7 +57,7 @@ if [[ -z ${IMAGE_REPO:-} ]]; then
     elif [[ $origin =~ github\.com[:/]([^/]+)/ ]]; then
         IMAGE_REPO="ghcr.io/${BASH_REMATCH[1]}"
     else
-        IMAGE_REPO="ghcr.io/arikcnovais"
+        IMAGE_REPO="ghcr.io/floatingskies"
     fi
 fi
 
