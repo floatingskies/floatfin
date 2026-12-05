@@ -2,198 +2,111 @@
 
 <p align="center"><img src="branding/fox.png" alt="Floatfin, the fox" width="320"></p>
 
-Floatfin is a Linux desktop that is ready to use from the first login. It is built on Fedora Atomic (an immutable version of Fedora), so updates replace the whole system at once instead of changing files one by one. That makes the system stable, easy to roll back, and hard to break.
+My Fedora setup, published in case someone else wants it.
 
-It is made for people who manage servers, write code, use the terminal, or play games, and who would rather start working than spend the first week installing tools.
+Floatfin is a Fedora Atomic desktop. The whole system is one image, so updates land all at once and a bad one gets rolled back from the boot menu. Underneath it's Bluefin, Bazzite or plain Silverblue, depending on the edition. On top is the stuff I got tired of setting up by hand: a desktop that's already arranged, a terminal that already knows what I want, wallpapers I picked, a boot splash I drew, and a small `float` command for the bits I keep forgetting.
 
-## What you get
+It's a hobby project. I build it for myself first and try not to break it.
 
-- **A finished desktop.** Sky Shell is Floatfin's ready-made GNOME setup. The useful extensions are already installed, enabled, and configured for every user.
-- **A desktop you can change from the terminal.** `float sky` switches curated looks, wallpapers, accent colors, light or dark mode, and a focus mode that silences notifications.
-- **A terminal that is ready.** bash, zsh and fish get the same environment, aliases, Starship prompt, zoxide, atuin, fzf, completions for `float`, the fox fastfetch login banner, and Fira Code. `float shell` switches the login shell when you want to; `float fetch` replays the banner.
-- **GTK and Qt in step.** Qt 6 apps run natively on Wayland with Adwaita-style window decorations, read the same fonts and icon theme as GTK apps, and use the desktop's portal for file dialogs.
-- **FUSE built in.** FUSE 2 and 3, fuse-overlayfs, sshfs, NTFS support and AppImage runtimes are included. `float fuse mount user@host:/path` mounts a remote directory.
-- **Remote access from day one.** Cockpit, a web-based admin panel, runs at `https://<host>:9090`. SSH starts only when you need it, and the usual diagnostic tools are installed.
-- **A development workbench.** VS Code, Docker, Podman, distrobox, Homebrew, libvirt, and a set of fast Rust command-line tools are included.
-- **Gaming support.** Steam, GameMode, Gamescope, MangoHud, and the Vulkan tools are ready to go.
-- **Media that plays.** The Silverblue, Budgie and MacBook editions enable RPM Fusion and install the full codec set: H.264/H.265, AAC, MP3, hardware video decode and the real `ffmpeg`.
-- **A lean system.** Extra games, media apps, Bluetooth, remote desktop, and other background services are removed or disabled by default.
-- **Wallpapers that follow the day.** A hand-picked set includes dynamic wallpapers that shift between day and night.
-- **A boot splash that is ours.** Twelve frames of the fox glitching into place, drawn from `branding/fox.png` and played by Plymouth's script plugin; Fedora's spinner stays as the quiet fallback.
-- **A MacBook edition.** The Budgie desktop with the Broadcom `wl` Wi-Fi module and the FaceTime HD camera driver built for the image kernel, S3 suspend, the panel self-refresh fix and thermal support for 2012-2017 MacBooks.
+## What's in it
 
-## Sky Shell
+- **Sky Shell** — my GNOME setup: dock, blurred panel, clipboard history, tiling, a workspace bar. Already on, already arranged.
+- **A terminal that's ready** — bash, zsh and fish share the same aliases, Starship prompt, zoxide, atuin, fzf, `float` completions and the fox banner at login.
+- **Qt that doesn't look wrong** — Qt 6 apps run on Wayland with Adwaita-style frames and read the same fonts and icons as GTK apps.
+- **FUSE, sshfs, NTFS, AppImages** — all there, no extra setup for rootless containers or remote mounts.
+- **Ways to get in** — Cockpit on `https://<host>:9090`, ssh when you want it, and the usual diagnostic tools.
+- **Work stuff** — VS Code, podman, Docker, distrobox, Homebrew, libvirt, and a pile of Rust CLI tools.
+- **Games** — Steam, GameMode, Gamescope, MangoHud, Vulkan.
+- **Codecs** — RPM Fusion on the Silverblue, Budgie and MacBook images, so video just plays.
+- **A light system** — extra games, media apps, Bluetooth and background services are removed or turned off.
+- **Wallpapers** — a set I picked, four of which fade between day and night.
+- **A glitchy fox splash** — twelve frames drawn from `branding/fox.png`, played by Plymouth while it boots.
+- **My MacBooks** — a Budgie image with Broadcom `wl`, the FaceTime HD camera driver, working suspend and no panel flicker on 2012-2017 machines.
 
-Sky Shell is the name of Floatfin's desktop. It starts with normal GNOME (the desktop environment) and adds a curated set of extensions so it feels finished:
+## The `float` command
 
-- **Dash to Dock** puts a clean dock on the bottom edge.
-- **Blur my Shell** adds polish to the panel and overview.
-- **Clipboard History** remembers what you copy. Press `Super+Shift+V` to open it.
-- **Tiling Shell** adds window snap layouts and keyboard tiling.
-- **Just Perfection** lets you trim or restore parts of the desktop without editing settings by hand.
-- **Space Bar** shows your workspaces.
-- **Alphabetical App Grid** keeps apps in a predictable order.
-- **Caffeine**, **Weather or Not**, and **Accent Icons** add small, useful touches.
-
-The desktop also ships with sensible defaults: login goes straight to the desktop, animations are off, workspaces are numbered, tiled windows get a small gap, night light runs from 21:00 to 07:00, and the quick-settings grid is trimmed for small screens.
-
-Every setting can still be changed in each extension's own settings. Every image build also checks that the enabled extensions support the GNOME version in that build, so a Fedora update fails early instead of shipping a broken desktop.
-
-### Sky Shell from the terminal
-
-`float sky` is a small control panel for the desktop. It knows the wallpapers that Floatfin ships, so it can change the whole look in one step:
+`float` on its own opens a menu with a tour, a workbench, the system tools, day-2 recovery and the desktop controls. The useful shortcuts:
 
 ```bash
 float sky                    # wallpaper, accent, theme, dock, focus mode
-float sky list               # curated presets
-float sky set adventure      # wallpaper + accent + light/dark together
+float sky list               # my presets
+float sky set adventure      # wallpaper + accent + light/dark, together
 float sky wallpaper tree     # any shipped wallpaper, dynamic ones included
-float sky accent purple      # GNOME accent color
-float sky dark               # or float sky light
-float sky random             # random wallpaper with a matching accent
-float sky focus on           # silence notifications, keep the dock out of the way
-float sky reset              # back to this edition's default look
-```
-
-Presets are `floating` (the default), `outset`, `tree`, `adventure`, `firewatch`, and `anime`. The command only writes user settings, so it works on every edition and is not undone by an image update.
-
-### The rest of the `float` command
-
-The same wizard also covers the parts people usually work out from a forum post:
-
-```bash
-float shell                    # current/login shell, prompt, plugins, aliases
-float shell set zsh            # make bash, zsh or fish the login shell
-float shell aliases off        # keep the tools, drop the short names (on to restore)
-float integration              # GTK, Qt, portals and FUSE at a glance
+float sky focus on           # silence notifications, move the dock away
+float shell set zsh          # pick bash, zsh or fish as the login shell
 float fuse mount user@host:/srv ~/mnt/host
-float budgie dark              # Budgie theme, icons and session status
-float update                   # stage the next image, then offer a reboot
-float version                  # CLI, image, desktop and shell
+float budgie dark            # Budgie theme and icons
+float status                 # image, updates, failed services
+float update                 # stage the next image, then offer a reboot
+float checkup                # what differs from the stock image
 ```
 
-`float doctor` now also checks the shell layer, Qt Wayland, the portal service, FUSE, and the Budgie desktop packages.
+The presets are `floating` (default), `outset`, `tree`, `adventure`, `firewatch` and `anime`. They only write user settings, so they work on every edition and survive updates.
 
-## Desktop integration
+## Sky Shell
 
-Fedora retired QGnomePlatform and Adwaita-Qt, so Floatfin does not force a Qt theme through environment variables. Instead:
+Sky Shell is what I call the GNOME desktop in here. It starts from stock GNOME and adds Dash to Dock, Blur my Shell, Clipboard History, Tiling Shell, Just Perfection, Space Bar, Alphabetical App Grid, Caffeine, Weather or Not and Accent Icons — configured, not just installed. Super+Shift+V opens clipboard history.
 
-- Qt 6 apps use the Wayland platform natively, and `qt6-qtwayland-adwaita-decoration` gives their windows the same frame as GTK apps.
-- Qt reads the GTK font, icon theme and colour scheme from GSettings, so Papirus icons and Pocillo (Budgie) or Adwaita (GNOME) carry over without extra configuration.
-- `xdg-desktop-portal-gtk` is the file-picker backend on Budgie, and the GNOME editions add `xdg-desktop-portal-gnome` on top.
-- FUSE 2 and 3, fuse-overlayfs, sshfs, NTFS-3G and AppImage runtimes are installed on every edition. `float fuse status` shows what works.
+Defaults I set: straight to the desktop at login, animations off, numbered workspaces, a small gap between tiled windows, night light from 21:00 to 07:00, and a shorter quick-settings grid for small screens. Everything can still be changed in the extensions' own preferences.
 
-`float integration qt` explains the optional per-application `QT_QPA_PLATFORMTHEME=qt6ct` experiment if you want it; it is deliberately not set globally.
+Every build checks that the enabled extensions support the GNOME version in that image, so a Fedora update fails in CI instead of shipping a broken desktop.
 
-## Wallpapers
+## Editions
 
-Floatfin ships a hand-picked wallpaper set and removes the stock wallpapers. The collection includes four dynamic wallpapers that change through the day:
+| Tag | Built on | Updates |
+| :--- | :--- | :--- |
+| `floatfin:gts` | Bluefin GTS | Weekly |
+| `floatfin:stable` | Bluefin Stable | Weekly |
+| `floatfin:latest` | Bluefin Latest | Daily |
+| `floatite:latest` | Bazzite DX GNOME | Daily |
+| `floatfin:latency` | Bluefin Latest | Daily |
+| `floatfin-silverblue:gts` | Silverblue 43 | Weekly |
+| `floatfin-silverblue:latest` (also `stable`) | Silverblue 44 | Daily |
+| `floatfin:budgie` | Budgie Atomic 45 | Weekly |
+| `floatfin:macbook` | Budgie Atomic 45 | Weekly |
 
-- **Outset Islands** — day and night.
-- **Tree of Life** — light and night.
-- **Floating Continent** — light and night.
-- **Adventure Time** — sunrise and daytime.
+GTS is the slow, tested one. Latest gets things sooner. The Silverblue images are my backup plan: same tooling, Sky Shell and codecs on stock Fedora, one release behind and without a Universal Blue base.
 
-Floating Continent is the default on Floatfin and Floatfin Silverblue. Tree of Life is the default on Floatite.
+The Budgie image is experimental and will probably become my main desktop later. It keeps the branding, the terminal setup, the wallpapers and `float`, but not Sky Shell — Budgie is its own desktop. Budgie 10.10 is Wayland-only, so it gets Qt Wayland for Konsole/Dolphin/Kate, the GTK portal for file pickers, `budgie-desktop-view`, `gtklock`, and the codecs. Budgie can't render GNOME's slideshow wallpapers, so it ships the static half of each pair and `float sky` picks that one for you.
 
-The default look pairs Floating Continent with a purple accent. Floatite pairs Tree of Life with a green accent. `float sky reset` returns to the default for the edition you are running.
+### MacBook
 
-To choose another wallpaper, open **Settings → Appearance → Wallpaper**. Dynamic wallpapers show a small timer icon next to their name. On the Budgie edition the picker lists the static images only, because Budgie would render a dynamic XML as a black screen.
+`floatfin:macbook` is the Budgie image for 2012-2017 MacBooks. It builds Broadcom's `wl` driver during the image build, for that exact kernel (BCM4331/BCM4360/BCM4352; the newer BCM43602/BCM4350 work with the in-kernel driver), plus the FaceTime HD camera akmod when RPM Fusion has one. It uses S3 suspend and turns off panel self-refresh, which is what stops the Haswell and Broadwell panels flickering. `thermald`, `lm_sensors` and `powertop` are in there because those machines run warm.
 
-## Choose an edition
-
-| Tag | Built on | Best for | Updates |
-| :--- | :--- | :--- | :--- |
-| `floatfin:gts` | Bluefin GTS | Work and production machines | Weekly |
-| `floatfin:stable` | Bluefin Stable | Everyday use | Weekly |
-| `floatfin:latest` | Bluefin Latest | Trying the newest features | Daily |
-| `floatite:latest` | Bazzite DX GNOME | Gaming and handhelds | Daily |
-| `floatfin:latency` | Bluefin Latest | Testing latency improvements | Daily |
-| `floatfin-silverblue:gts` | Silverblue 43 | A backup edition | Weekly |
-| `floatfin-silverblue:latest` (also `stable`) | Silverblue 44 | A backup edition | Daily |
-| `floatfin:budgie` | Budgie Atomic 44 | Experimental Budgie edition | Weekly |
-| `floatfin:macbook` | Budgie Atomic 44 | MacBook 2012-2017 | Weekly |
-
-**GTS** means a slower, more tested release. **Latest** means newer features with a faster update cycle.
-
-The Silverblue editions are the backup plan. They include the same terminal tools, shell integration, Sky Shell, Homebrew, distrobox, Cockpit, SSH setup and RPM Fusion codecs on stock Fedora Silverblue, one release behind and without a Universal Blue base.
-
-The Budgie edition is experimental and is planned to become the primary desktop later. It keeps Floatfin's branding, terminal tooling, optimization pass, wallpapers and `float` command, but it does not include Sky Shell or the GNOME Shell extensions: Budgie is its own desktop. Budgie 10.10 is Wayland-only, so the edition adds Qt Wayland support for Konsole/Dolphin/Kate, the GTK portal for file pickers, `budgie-desktop-view` icons, the `gtklock` screen locker, and RPM Fusion codecs. Because Budgie cannot render GNOME's slideshow wallpapers, it ships the static half of each dynamic pair, and `float sky` picks that image automatically.
-
-### MacBook edition
-
-`floatfin:macbook` is the Budgie edition with hardware support for Apple MacBooks from 2012 to 2017. It builds Broadcom's out-of-tree `wl` Wi-Fi driver for the exact kernel in the image (covering the BCM4331/BCM4360/BCM4352 cards; the newer BCM43602/BCM4350 are handled by the in-kernel brcmfmac driver) and, when RPM Fusion ships an akmod for the release, the FaceTime HD camera driver. It uses S3 suspend (`mem_sleep_default=deep`) and turns off panel self-refresh (`i915.enable_psr=0`) so the Haswell and Broadwell panels stop flickering, and enables thermal and sensor tooling.
-
-The `wl` and `facetimehd` modules are not signed by Fedora. With Secure Boot enabled they will not load; turn Secure Boot off in the Mac's firmware, or sign the modules and enrol the key with MOK yourself. The camera also needs its non-redistributable firmware installed separately, so the driver being present is not enough on its own. T2 Macs (2018 and newer) are not supported by this edition.
+Two caveats. The `wl` and `facetimehd` modules aren't signed by Fedora, so Secure Boot has to be off, or you sign them and enrol the key with MOK yourself. And the camera needs its own firmware installed separately, so the driver alone doesn't make it work. T2 Macs are out of scope.
 
 ## Install
 
-Start from any Fedora Atomic or Universal Blue system. Replace `latest` with the tag you want:
+From any Fedora Atomic or Universal Blue system, swap `latest` for the tag you want:
 
 ```bash
 sudo bootc switch ghcr.io/floatingskies/floatfin:latest --enforce-container-sigpolicy
 systemctl reboot
 ```
 
-This changes the system image without erasing your home folder or personal files.
-
-## First things to try
-
-```bash
-float                           # the guided tour
-float doctor                    # check the health of the system
-float status                    # see the image, updates, and failed services
-float sky                       # Sky Shell: wallpaper, accent, focus mode
-float fetch                     # the fox fastfetch banner (same config as login)
-float shell                     # shells, prompt, plugins and aliases
-float integration               # GTK, Qt, portals and FUSE
-float fuse status               # userspace filesystems and rootless containers
-distrobox enter fedora          # open a Fedora container that shares your home
-brew install <package>          # install command-line tools without root
-procs                           # a friendlier ps
-dust                            # a friendlier du
-tldr tar                        # short, practical examples for commands
-gamemoderun %command%           # Steam launch option for gaming
-MANGOHUD=1 %command%            # Steam launch option for a performance overlay
-```
+Your home folder is untouched.
 
 ## Live ISO
 
-You can download a live ISO from the **Actions** tab on GitHub:
+Every so often I build ISOs in GitHub Actions (**Build Live ISOs**). Open the newest run and grab the `*-live` artifact. It's kept for 7 days and needs a free GitHub account. Boot it, choose **Install to Disk**. Secure Boot works on the GNOME and Budgie images; the MacBook image needs it off afterwards for `wl`. The MacBook live session has no Broadcom Wi-Fi, so install over wired or USB tethering.
 
-1. Open the **Build Live ISOs** workflow.
-2. Open the latest successful run.
-3. Download the `*-live` file from the run's artifacts.
-
-The workflow builds three live ISOs from the published images: the Bluefin-based `floatfin:stable`, the Budgie edition (`floatfin:budgie`), and the MacBook edition (`floatfin:macbook`). Download the artifact matching the edition you want.
-
-The file is kept for 7 days, and GitHub requires a free account to download workflow artifacts. Boot the ISO and choose **Install to Disk**. Secure Boot is supported on the GNOME and Budgie editions; the MacBook edition installs an unsigned `wl` module, so Secure Boot must be off after installation. The MacBook live ISO itself has no Broadcom Wi-Fi (the live kernel differs from the installed image), so install over wired/USB networking and reboot into the installed system for Wi-Fi.
-
-To build an ISO on your own machine:
+To build one locally:
 
 ```bash
 ./download-iso.sh floatfin gts
 ```
 
-You can use `gts`, `stable`, or `latest` as the tag. Rebase to `ghcr.io/floatingskies/floatfin:macbook` for the MacBook edition.
-
-## Build and verify
+## Building it yourself
 
 ```bash
 ./build-image.sh recipes/floatfin-gts.yml
 cosign verify --key cosign.pub ghcr.io/floatingskies/floatfin:gts
 ```
 
-`build-image.sh` uses Podman and the [BlueBuild CLI](https://blue-build.org). If you do not have BlueBuild installed, the GitHub Actions workflows are the easiest way to build.
+`build-image.sh` uses Podman and the [BlueBuild CLI](https://blue-build.org). If you don't have BlueBuild, just let the Actions workflows build it. BlueBuild fetches recipe schemas from `schema.blue-build.org` first, so a flaky connection fails before anything starts; `BB_SKIP_VALIDATION=1` skips that check for a single local build.
 
-BlueBuild downloads recipe schemas from `schema.blue-build.org` before it builds. If that host is unreachable, retry the build. For a single local build you can skip validation with `BB_SKIP_VALIDATION=1 ./build-image.sh recipes/floatfin-gts.yml`. CI validates the recipes in a separate workflow with retries, so an upstream schema outage does not block image builds.
+## The latency image
 
-Every build finishes with `float-check-extensions`. It verifies that the enabled GNOME extensions support the GNOME version in that image. If an update would break the desktop, the build fails before the tag is published.
+`floatfin:latency` is a tag I keep for testing input and frame delay: kernel settings that favour responsiveness, `preempt=full`, `nowatchdog`, the `latency-performance` profile, and zram with lz4 for small machines. `float latency` runs cyclictest, `systemd-analyze` and the MangoHud setup and writes the results to `~/float-latency-<timestamp>.log`. I haven't published before-and-after numbers, so treat the claims as unproven until you measure on your own hardware.
 
-## Low latency (optional)
-
-`floatfin:latency` is a separate test image for people who care about input and frame delay. It changes kernel settings to favour responsiveness, turns off some debugging features, uses the `latency-performance` power profile, and adds compressed RAM (zram with lz4) for low-memory machines.
-
-There are no published before-and-after numbers yet. Use `float latency` to test on your own hardware. It records scheduling latency with cyclictest, boot time with `systemd-analyze`, and the MangoHud setup for games.
-
-The CachyOS kernel (a custom Linux kernel), `ananicy-cpp` (automatic program priority), and the `scx` schedulers (which decide what runs next) are not included. They need packaging, Secure Boot guidance, and real measurements before they can ship.
+The CachyOS kernel, `ananicy-cpp` and the `scx` schedulers aren't in it. They need packaging, Secure Boot answers and real measurements first. See [ROADMAP.md](ROADMAP.md) for what's actually going on.

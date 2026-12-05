@@ -1,117 +1,112 @@
 # Roadmap
 
-This page explains what is finished, what is being worked on, and what is still open. It is a plan, not a promise: the order can change when a base image, a package, or a test result forces a different choice.
+What's done, what I'm poking at, and what's still broken. It's a plan, not a promise — things move when a base image, a package or a test result says so.
 
-## How changes are approved
+## How I decide what goes in
 
-- **Keep the image light.** A new package must replace something, be needed by a feature in the README, or already be installed but unused.
-- **Only ship working builds.** Every edition must build. A service is enabled only after the package that owns it is installed.
-- **Measure before claiming an improvement.** Speed and memory changes need numbers from real hardware, not guesses.
+- **Keep the image light.** A new package either replaces something, or is needed by a feature in the README.
+- **Nothing ships until it builds.** Every edition has to build, and a service is only enabled after its package is installed.
+- **No speed claims without numbers.** If I can't measure it on real hardware, I don't say it's faster.
 
-## What is done
+## Done
 
 ### Sky Shell
 
-- Weather or Not is enabled. It was already installed, so this adds no extra download.
-- The calendar shows week numbers.
-- Night light runs from 21:00 to 07:00.
-- Just Perfection hides the airplane-mode and backlight tiles so the quick-settings grid fits small screens. Both tiles can be restored from Just Perfection's preferences.
-- Every build checks that the enabled GNOME extensions support the GNOME version in that image. If one does not, the build fails with the extension name and the versions it supports. The same check runs on a live system through `float doctor`.
-- `float sky` turns the desktop into a small terminal control panel: curated presets, any shipped wallpaper, accent color, light/dark, a random look, a focus mode, and a reset to the default. It only writes user settings, so it works on every edition and survives image updates.
+- Weather or Not is on. It was already installed, so it costs nothing.
+- Week numbers in the calendar, night light from 21:00 to 07:00.
+- Just Perfection hides the airplane-mode and backlight tiles so the quick settings fit small screens. Both come back from its preferences.
+- Every build checks the enabled extensions against the GNOME version in that image, and fails with the extension name if one doesn't match. `float checkup` runs the same check on a live system.
+- `float sky` handles presets, any shipped wallpaper, accent colours, light/dark, a random look, focus mode and a reset. It only writes user settings, so it works everywhere and survives updates.
 
-### System and updates
+### System
 
-- Silverblue keeps Fedora's automatic update timers. On Universal Blue images, `uupd` handles updates instead.
-- Bazzite gets the same desktop defaults and admin sockets as the other editions.
-- `Ctrl+Alt+T` opens a terminal on every edition.
-- Homebrew (a package manager for command-line tools) is available on the Silverblue edition through the pre-seeded `ublue-os/packages` COPR (a Fedora package repository).
+- Silverblue keeps Fedora's own update timers; the Universal Blue images use `uupd`.
+- Bazzite gets the same desktop defaults and admin sockets as the rest.
+- Ctrl+Alt+T opens a terminal on every edition.
+- Homebrew comes in on Silverblue through the `ublue-os/packages` COPR.
 
-### Everyday tools
+### Every day tools
 
-- `float` now includes the actions people need after installation: `status`, `update`, `verify`, `rebase`, and `rollback`.
-- `float doctor` reports what differs from the stock image: disabled services, missing packages, signing keys, update timers, extension compatibility, shell files, Qt/Wayland, portals, FUSE, Budgie packages, and failed units.
-- bash, zsh and fish share one integration layer: the same environment, guarded aliases, Starship prompt, zoxide, atuin, fzf and `float` completions. zsh and fish are installed on every edition and registered in `/etc/shells`; `float shell set` switches the login shell.
-- `float shell aliases on|off` turns the eza/bat/rg/... short names off per user without removing the tools.
+- `float` covers the after-install stuff: `status`, `update`, `verify`, `rebase`, `rollback`.
+- `float checkup` tells you what differs from the stock image: disabled services, missing packages, signing keys, update timers, extension compatibility, shell files, Qt/Wayland, portals, FUSE, Budgie packages, failed units.
+- bash, zsh and fish share one setup: environment, guarded aliases, Starship, zoxide, atuin, fzf and `float` completions. zsh and fish ship on every edition and are in `/etc/shells`; `float shell set` switches.
+- `float shell aliases off` keeps eza/bat/rg/... installed but drops the short names, per user.
 
-### Desktop integration
+### Desktops
 
-- Qt 6 apps run natively on Wayland, with Adwaita-style window decorations from `qt6-qtwayland-adwaita-decoration`; Qt reads the GTK font and icon theme from GSettings instead of a global platform-theme override.
-- `xdg-desktop-portal-gtk` provides the file picker on Budgie; the GNOME editions keep the GNOME portal.
-- FUSE 2 and 3, fuse-overlayfs, sshfs, NTFS-3G and AppImage runtimes are installed on every edition. `float fuse mount` wraps sshfs with reconnect and keepalive options.
-- `float integration` reports GTK, Qt, portals and FUSE; `float fuse` and `float budgie` cover the rest.
-- `float-terminal` is the default terminal launcher on every edition (Ptyxis on GNOME, Konsole on Budgie), so Ctrl+Alt+T cannot point at a missing binary.
+- Qt 6 apps run on Wayland with Adwaita-style frames from `qt6-qtwayland-adwaita-decoration`, and read fonts and icons from GSettings instead of a global platform-theme variable.
+- `xdg-desktop-portal-gtk` gives Budgie its file picker; the GNOME images keep the GNOME portal.
+- FUSE 2 and 3, fuse-overlayfs, sshfs, NTFS-3G and AppImage runtimes ship everywhere. `float fuse mount` wraps sshfs with reconnect and keepalive options.
+- `float-terminal` is the Ctrl+Alt+T target on every edition (Ptyxis on GNOME, Konsole on Budgie), so it can't point at a missing binary.
 
 ### Budgie
 
-- Budgie 10.10 on labwc is the base. The edition adds Qt Wayland (Konsole, Dolphin, Kate, Ark and Discover are Qt apps), `gtklock` (Fedora retired budgie-screensaver), `budgie-desktop-view`, a PDF viewer, Disks, and GVfs MTP/AFC/SMB backends for phones and network shares.
-- Budgie's dark panel and the terminal default are set in the gschema override; `float budgie dark|light` and `float budgie icons` only write user settings.
-- Fedora's automatic update timer stays enabled on Budgie and Silverblue because neither base ships `uupd`.
+- Budgie 10.10 on labwc. The image adds Qt Wayland (Konsole, Dolphin, Kate, Ark, Discover are Qt apps), `gtklock` because Fedora dropped budgie-screensaver, `budgie-desktop-view`, a PDF viewer, Disks, and the GVfs MTP/AFC/SMB backends for phones and network shares.
+- Dark panel and terminal defaults live in the gschema override; `float budgie dark|light|icons` only writes user settings.
+- Fedora's automatic update timer stays on for Budgie and Silverblue, since neither base ships `uupd`.
 
 ### Codecs
 
-- The Silverblue, Budgie and MacBook editions enable RPM Fusion free and nonfree and install `libavcodec-freeworld`, `gstreamer1-plugins-bad-freeworld`, `gstreamer1-plugins-ugly`, `gstreamer1-plugin-openh264`, `ffmpeg`, `mesa-va-drivers-freeworld` and `libva-intel-media-driver`.
-- Installing the freeworld packages replaces Fedora's `ffmpeg-free`/`libavcodec-free` stubs in the same transaction; the build fails if the codec packages are missing afterwards.
-- `libdvdcss` is not distributed by RPM Fusion and is not shipped; DVDs must be unencrypted for playback.
+- Silverblue, Budgie and MacBook enable RPM Fusion free and nonfree and install `libavcodec-freeworld`, `gstreamer1-plugins-bad-freeworld`, `gstreamer1-plugins-ugly`, `gstreamer1-plugin-openh264`, `ffmpeg`, `mesa-va-drivers-freeworld` and `libva-intel-media-driver`.
+- The freeworld packages replace Fedora's `ffmpeg-free`/`libavcodec-free` stubs in the same transaction, and the build fails if they're missing afterwards.
+- No `libdvdcss`: RPM Fusion doesn't ship it. Encrypted DVDs won't play.
 
-### MacBook edition
+### MacBook
 
-- `floatfin:macbook` is built on the Budgie edition. It builds Broadcom's `wl` module from RPM Fusion's `akmod-wl` during the image build, for the exact kernel in the image, and removes the compiler/kernel-devel/akmod toolchain afterwards.
-- `mem_sleep_default=deep` gives these machines working S3 suspend; `thermald` is enabled and `lm_sensors`/`powertop` are installed.
-- Covers the BCM4331/BCM4360/BCM4352 cards that need `wl`; the newer BCM43602/BCM4350 are handled by the in-kernel `brcmfmac` driver. The module is unsigned, so Secure Boot must be off or the module signed and enrolled in MOK.
+- Built on the Budgie image. Broadcom's `wl` is built from RPM Fusion's `akmod-wl` during the image build for the exact kernel, and the compiler/kernel-devel/akmod toolchain is removed afterwards.
+- `mem_sleep_default=deep` for real S3 suspend, `thermald` enabled, `lm_sensors` and `powertop` installed.
+- Covers the BCM4331/BCM4360/BCM4352 cards that need `wl`; BCM43602/BCM4350 use the in-kernel `brcmfmac`. The module is unsigned, so Secure Boot has to be off or the key enrolled in MOK.
 
 ### Gaming
 
-- GOverlay is installed as a Flatpak (a packaging format for desktop apps) on first boot for building MangoHud configurations.
-- ProtonUp-Qt is installed as a Flatpak on first boot for Proton and Wine GE builds.
-- `gamemode`, `gamescope`, and 32-bit `mangohud` stay in sync with the Fedora release, and `float gaming` explains the Steam launch options.
-- Lutris and Bottles were reviewed. Both are available as Flatpaks but are not preinstalled, because they are large, change often, and duplicate Steam's Proton management.
+- GOverlay and ProtonUp-Qt install as Flatpaks on first boot.
+- `gamemode`, `gamescope` and 32-bit `mangohud` track the Fedora release, and `float gaming` prints the Steam launch options.
+- I looked at Lutris and Bottles and left both out: they're big, they change often, and Steam's Proton already does most of it.
 
-### Optional latency image
+### Latency image
 
-- `floatfin:latency` includes a `latency-performance` tuned profile.
-- It also uses these kernel arguments for testing: `preempt=full`, `split_lock_detect=off`, `nowatchdog`, and `amd_pstate=active`.
-- zram with lz4 (compressed RAM that acts like extra memory) is configured for low-memory machines.
-- `float latency` records scheduling latency with cyclictest, boot time with `systemd-analyze`, and the MangoHud setup for games. Results are saved to `~/float-latency-<timestamp>.log`.
+- `floatfin:latency` carries the `latency-performance` tuned profile, `preempt=full`, `split_lock_detect=off`, `nowatchdog`, `amd_pstate=active`, and zram with lz4.
+- `float latency` records scheduling latency with cyclictest, boot time with `systemd-analyze`, and the MangoHud setup, into `~/float-latency-<timestamp>.log`.
 
-## What is next
+## Next
 
 ### Sky Shell
 
-- Review the extension set on every GNOME release and remove anything GNOME now does natively. For example, if GNOME gains built-in clipboard history, Clipboard History can go.
-- Sky Shell, wallpaper, font, and branding updates should arrive with the next scheduled build. Users should not need to do anything.
+- Go through the extension list on every GNOME release and drop whatever GNOME now does itself. If stock GNOME gains clipboard history, Clipboard History goes.
+- Sky Shell, wallpaper, font and branding changes should land with the next scheduled build. Nobody should have to do anything.
 
 ### Lower latency
 
-- Evaluate the CachyOS kernel (an alternative kernel tuned for speed) from the `bieszczaders/kernel-cachyos` COPR. It must install with `kernel-install` and survive updates and rollbacks.
-- Ship the CachyOS kernel only in the separate `floatfin:latency` tag first, so a bad boot cannot affect the main images.
-- Document Secure Boot. COPR kernels are not signed by Fedora, so users would need to enrol a MOK key (a key they trust in Secure Boot) or turn Secure Boot off.
-- Audit kernel modules and 32-bit graphics libraries before promoting a new kernel.
-- Try `scx_lavd` for gaming and `scx_bpfland` for desktop use from `scx-scheds`. These are schedulers: they decide which program runs next. Apply them per session, not to the default image.
-- Evaluate `ananicy-cpp`, which adjusts program priority automatically. It is not packaged in Fedora 44, and no third-party scheduler repository has been added.
+- Try the CachyOS kernel from the `bieszczaders/kernel-cachyos` COPR. It has to install through `kernel-install` and survive updates and rollbacks.
+- Only ever ship it in `floatfin:latency` first, so a bad boot can't reach the main images.
+- Write down the Secure Boot story: COPR kernels aren't signed by Fedora, so people need a MOK key or Secure Boot off.
+- Check kernel modules and 32-bit graphics libraries before promoting a kernel.
+- Try `scx_lavd` for gaming and `scx_bpfland` for desktop, per session, not baked into the image.
+- Look at `ananicy-cpp`. It isn't packaged in Fedora 44 and I haven't added a third-party scheduler repo.
 
 ### Gaming tools
 
-- Evaluate LACT for GPU clocks, fans, and power limits.
-- Evaluate Protontricks for per-game Windows dependency fixes.
-- Evaluate Faugus Launcher and Heroic as Flatpaks.
+- LACT for GPU clocks, fans and power limits.
+- Protontricks for per-game Windows dependencies.
+- Faugus Launcher and Heroic as Flatpaks.
 
 ### Fedora 45
 
-This work is blocked for now. As of 28 October 2026, the Bluefin, Bazzite, and Silverblue bases still build on Fedora 44, so there is nothing to move to yet.
+Budgie and MacBook moved to Fedora Atomic 45. The rest is waiting on the bases:
 
-- Move `floatfin-latest` to the Fedora 45 Bluefin builds, `floatite` to the matching Bazzite release, and Silverblue to 45. GTS stays one release behind.
-- Re-check every enabled extension against GNOME 51 on extensions.gnome.org before the move.
-- Re-check package names that have changed before, including `cockpit-ws`, `mangohud.i686`, the `negativo17` gaming packages, and the `ublue-*` COPR packages.
-- Rebuild the live ISO, boot it, and test Secure Boot, the installer, the Plymouth watermark, and the wallpaper picker.
-- Re-run the signing flow and confirm `cosign verify --key cosign.pub` against a freshly built image.
+- Move `floatfin:latest` to the 45 Bluefin builds, `floatite` to the matching Bazzite release, and Silverblue to 45. GTS stays a release behind.
+- Re-check every enabled extension against GNOME 51 on extensions.gnome.org before moving.
+- Re-check the package names that have changed before: `cockpit-ws`, `mangohud.i686`, the `negativo17` gaming packages, the `ublue-*` COPRs.
+- Rebuild the live ISO, boot it, and test Secure Boot, the installer, the Plymouth watermark and the wallpaper picker.
+- Re-run the signing flow and check `cosign verify --key cosign.pub` against a fresh image.
 
 ## Known gaps
 
-- The MacBook edition's `wl` module is unsigned. Secure Boot must be turned off (or the module signed and enrolled with MOK) before Wi-Fi works.
-- The MacBook FaceTime HD camera needs the out-of-tree `facetimehd` driver and is not supported. T2 Macs (2018 and newer) are out of scope.
-- The Universal Blue Onyx and silverblue-main images still track Fedora 41, so the Budgie and Silverblue editions stay on the Fedora Atomic quay.io bases for Fedora 44. Revisit when Universal Blue publishes a 44-based Budgie image.
-- RPM Fusion codecs on the Silverblue and Budgie editions switch the non-free repo away from negativo17. The VLC and gaming packages installed earlier in the build stay in the image, but the two repo families are not mixed afterwards.
-- The latency tag has no published before-and-after measurements yet. The test tool ships, but the numbers must come from the same hardware running both images.
-- The CachyOS kernel, `ananicy-cpp`, and the `scx` schedulers are not shipped. They need packaging, Secure Boot guidance, and measurements first.
-- Nothing checks that an enabled system service actually exists before the build enables it. A small pre-flight check would catch that earlier.
-- ISO downloads expire after 7 days, so the download page depends on a recent successful build.
+- The MacBook `wl` module is unsigned. Secure Boot off, or sign and enrol it.
+- The FaceTime HD camera needs the out-of-tree `facetimehd` driver and its own firmware. Not something I can ship.
+- Universal Blue's Onyx and silverblue-main images are still on Fedora 41, which is why Budgie and Silverblue build on the Fedora Atomic quay.io bases. Revisit when there's a 45-based Budgie image.
+- RPM Fusion codecs switch the non-free repo away from negativo17 on Silverblue and Budgie. The VLC and gaming packages installed earlier stay, but the two repo families don't mix afterwards.
+- The latency tag still has no before-and-after numbers. The harness ships; the measurements have to come from the same machine running both images.
+- The CachyOS kernel, `ananicy-cpp` and the `scx` schedulers aren't in. Packaging, Secure Boot guidance and measurements first.
+- Nothing checks that a service exists before the build enables it. A small pre-flight check would catch that sooner.
+- ISO artifacts expire after 7 days, so the download page depends on a recent successful build.
