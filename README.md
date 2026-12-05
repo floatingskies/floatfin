@@ -1,4 +1,4 @@
-# floatfin &nbsp; [![bluebuild build badge](https://github.com/arikcnovais/floatfin/actions/workflows/build-daily.yml/badge.svg)](https://github.com/arikcnovais/floatfin/actions/workflows/build-daily.yml)
+# floatfin &nbsp; [![bluebuild build badge](https://github.com/floatingskies/floatfin/actions/workflows/build-daily.yml/badge.svg)](https://github.com/floatingskies/floatfin/actions/workflows/build-daily.yml)
 
 <p align="center"><img src="branding/fox.png" alt="Floatfin, the fox" width="320"></p>
 
@@ -131,7 +131,7 @@ The `wl` and `facetimehd` modules are not signed by Fedora. With Secure Boot ena
 Start from any Fedora Atomic or Universal Blue system. Replace `latest` with the tag you want:
 
 ```bash
-sudo bootc switch ghcr.io/arikcnovais/floatfin:latest --enforce-container-sigpolicy
+sudo bootc switch ghcr.io/floatingskies/floatfin:latest --enforce-container-sigpolicy
 systemctl reboot
 ```
 
@@ -175,13 +175,13 @@ To build an ISO on your own machine:
 ./download-iso.sh floatfin gts
 ```
 
-You can use `gts`, `stable`, or `latest` as the tag. Rebase to `ghcr.io/arikcnovais/floatfin:macbook` for the MacBook edition.
+You can use `gts`, `stable`, or `latest` as the tag. Rebase to `ghcr.io/floatingskies/floatfin:macbook` for the MacBook edition.
 
 ## Build and verify
 
 ```bash
 ./build-image.sh recipes/floatfin-gts.yml
-cosign verify --key cosign.pub ghcr.io/arikcnovais/floatfin:gts
+cosign verify --key cosign.pub ghcr.io/floatingskies/floatfin:gts
 ```
 
 `build-image.sh` uses Podman and the [BlueBuild CLI](https://blue-build.org). If you do not have BlueBuild installed, the GitHub Actions workflows are the easiest way to build.
