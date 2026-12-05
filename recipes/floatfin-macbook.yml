@@ -33,7 +33,8 @@ modules:
   - from-file: features/gaming.yml
   - from-file: features/steam.yml
   - from-file: features/codecs.yml          # RPM Fusion free/nonfree + real codecs
-  - from-file: features/macbook.yml         # wl built for the image kernel, suspend, sensors
+  - from-file: features/macbook.yml         # wl + facetimehd built for the image kernel, suspend, sensors
+  - from-file: features/splash.yml          # script plugin for the floatfin-glitch theme
   - from-file: features/homebrew.yml
   - from-file: features/wallpapers.yml
   - from-file: features/budgie-overrides.yml
@@ -41,6 +42,10 @@ modules:
     include:
       - zz42-float-budgie.gschema.override
       - zz999-float-budgie-wallpaper.gschema.override
-  # Regenerate initramfs after the wl module and plymouth/pixmap changes, so
-  # the Broadcom driver is available from the first boot.
+  # Regenerate initramfs after the wl module and splash changes, so the Broadcom
+  # driver and the theme are available from the first boot, then prove the
+  # splash really made it in.
   - type: initramfs
+  - type: script
+    scripts:
+      - verify-splash-initramfs.sh

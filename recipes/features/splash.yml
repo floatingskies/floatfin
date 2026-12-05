@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://schema.blue-build.org/module-stage-list-v1.json
+# Floatfin's own boot splash.
+#
+# The theme itself is in files/system/usr/share/plymouth/themes/floatfin-glitch
+# (twelve frames drawn from branding/fox.png), and plymouthd.conf already names
+# it. What this feature adds is the half that has to be installed as a package:
+# without plymouth-plugin-script, plymouth-populate-initrd gives up and the
+# machine boots the text splash instead, with nothing at build time to say so.
+#
+# Fedora's spinner and its two-step plugin stay: they are the quiet fallback
+# theme, and the watermark in them carries the Floatfin mark.
+#
+# The recipe that includes this file still has to run the initramfs module and
+# verify-splash-initramfs.sh afterwards, in that order.
+modules:
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - plymouth-plugin-script

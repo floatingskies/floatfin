@@ -19,7 +19,8 @@ It is made for people who manage servers, write code, use the terminal, or play 
 - **Media that plays.** The Silverblue, Budgie and MacBook editions enable RPM Fusion and install the full codec set: H.264/H.265, AAC, MP3, hardware video decode and the real `ffmpeg`.
 - **A lean system.** Extra games, media apps, Bluetooth, remote desktop, and other background services are removed or disabled by default.
 - **Wallpapers that follow the day.** A hand-picked set includes dynamic wallpapers that shift between day and night.
-- **A MacBook edition.** The Budgie desktop with the Broadcom `wl` Wi-Fi module built for the image kernel, S3 suspend and thermal support for 2012-2017 MacBooks.
+- **A boot splash that is ours.** Twelve frames of the fox glitching into place, drawn from `branding/fox.png` and played by Plymouth's script plugin; Fedora's spinner stays as the quiet fallback.
+- **A MacBook edition.** The Budgie desktop with the Broadcom `wl` Wi-Fi module and the FaceTime HD camera driver built for the image kernel, S3 suspend, the panel self-refresh fix and thermal support for 2012-2017 MacBooks.
 
 ## Sky Shell
 
@@ -121,9 +122,9 @@ The Budgie edition is experimental and is planned to become the primary desktop 
 
 ### MacBook edition
 
-`floatfin:macbook` is the Budgie edition with hardware support for Apple MacBooks from 2012 to 2017. It builds Broadcom's out-of-tree `wl` Wi-Fi driver for the exact kernel in the image (covering the BCM4331/BCM4360/BCM4352 cards; the newer BCM43602/BCM4350 are handled by the in-kernel brcmfmac driver), uses S3 suspend (`mem_sleep_default=deep`), and enables thermal and sensor tooling.
+`floatfin:macbook` is the Budgie edition with hardware support for Apple MacBooks from 2012 to 2017. It builds Broadcom's out-of-tree `wl` Wi-Fi driver for the exact kernel in the image (covering the BCM4331/BCM4360/BCM4352 cards; the newer BCM43602/BCM4350 are handled by the in-kernel brcmfmac driver) and, when RPM Fusion ships an akmod for the release, the FaceTime HD camera driver. It uses S3 suspend (`mem_sleep_default=deep`) and turns off panel self-refresh (`i915.enable_psr=0`) so the Haswell and Broadwell panels stop flickering, and enables thermal and sensor tooling.
 
-The `wl` module is not signed by Fedora. With Secure Boot enabled the module will not load; turn Secure Boot off in the Mac's firmware, or sign the module and enrol the key with MOK yourself. The FaceTime HD camera (out-of-tree `facetimehd`) and T2 Macs (2018 and newer) are not supported by this edition.
+The `wl` and `facetimehd` modules are not signed by Fedora. With Secure Boot enabled they will not load; turn Secure Boot off in the Mac's firmware, or sign the modules and enrol the key with MOK yourself. The camera also needs its non-redistributable firmware installed separately, so the driver being present is not enough on its own. T2 Macs (2018 and newer) are not supported by this edition.
 
 ## Install
 

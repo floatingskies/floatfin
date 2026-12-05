@@ -1,0 +1,17 @@
+# Floatfin distribution default.
+#
+# The splash is Floatfin's own: `floatfin-glitch`, a script theme that plays
+# twelve drawn frames of the fox glitching into place, on a near-black field,
+# with its own passphrase dialog. Nothing in it comes from another
+# distribution, and every picture in it is rendered from branding/fox.png.
+#
+# Fedora's `spinner` stays installed as a quiet fallback theme; it keeps the
+# Floatfin watermark in place of the Fedora mark.
+#
+# /etc/plymouth/plymouthd.conf overrides this file, and
+# `plymouth-set-default-theme` rewrites that one at runtime.
+[Daemon]
+Theme=floatfin-glitch
+ShowDelay=0
+DeviceTimeout=8
+UseSimpledrmNoLuks=1

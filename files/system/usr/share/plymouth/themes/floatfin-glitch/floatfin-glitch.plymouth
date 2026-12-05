@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Floatfin
+Description=Floatfin: the fox glitching into place
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/floatfin-glitch
+ScriptFile=/usr/share/plymouth/themes/floatfin-glitch/floatfin-glitch.script

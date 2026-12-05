@@ -39,9 +39,15 @@ modules:
   - from-file: features/homebrew.yml  # ublue-brew + setup services from the pre-seeded COPR
   - from-file: features/wallpapers.yml
   - from-file: features/codecs.yml  # RPM Fusion free/nonfree + full codecs
+  - from-file: features/splash.yml  # script plugin for the floatfin-glitch theme
   - from-file: features/budgie-overrides.yml
   - type: gschema-overrides  # Float fonts + Budgie's static Floating Continent default
     include:
       - zz42-float-budgie.gschema.override
       - zz999-float-budgie-wallpaper.gschema.override
-  - type: initramfs  # Regenerate initramfs so the plymouth spinner theme + pixmaps changes are baked in
+  # Regenerate the initramfs so the splash theme, its frames and the script
+  # plugin are inside it, then prove they are there instead of trusting dracut.
+  - type: initramfs
+  - type: script
+    scripts:
+      - verify-splash-initramfs.sh
