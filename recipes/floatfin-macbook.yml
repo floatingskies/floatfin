@@ -9,11 +9,10 @@ description: >-
 alt-tags:
   - macbook
 
-# Same base as the Budgie edition. Budgie Atomic 44 ships Budgie 10.10 on
-# labwc; the MacBook hardware fixes live in features/macbook.yml. Move this to
-# 45 together with floatfin-budgie.yml.
+# Same base as the Budgie edition, which tracks Fedora 45. The MacBook
+# hardware fixes live in features/macbook.yml.
 base-image: quay.io/fedora-ostree-desktops/budgie-atomic
-image-version: 44
+image-version: 45
 
 modules:
   - type: files  # Pre-seed the ublue-os COPR repos (Budgie Atomic has none)

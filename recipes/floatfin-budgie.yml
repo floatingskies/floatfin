@@ -12,10 +12,10 @@ alt-tags:
   - budgie
 
 # The base image to build on top of (FROM) and the version tag to use.
-# Budgie Atomic 44 matches the Fedora release the stable Silverblue edition
-# tracks. Move this to 45 once the rest of the images move.
+# Budgie Atomic 45 is the current Fedora release for this base; the Silverblue
+# editions still track 44 until universal-blue's bases move.
 base-image: quay.io/fedora-ostree-desktops/budgie-atomic
-image-version: 44
+image-version: 45
 
 # module configuration, executed in order
 # you can include multiple instances of the same module
