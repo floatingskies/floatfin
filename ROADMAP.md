@@ -61,6 +61,7 @@ What's done, what I'm poking at, and what's still broken. It's a plan, not a pro
 - Built on Bluefin DX latest, the same base as `floatfin:latest`. Broadcom's `wl` is built from RPM Fusion's `akmod-wl` during the image build for the exact kernel, and the compiler/kernel-devel/akmod toolchain is removed afterwards.
 - `mem_sleep_default=deep` for real S3 suspend, `thermald` enabled, `lm_sensors` and `powertop` installed.
 - Covers the BCM4331/BCM4360/BCM4352 cards that need `wl`; BCM43602/BCM4350 use the in-kernel `brcmfmac`. The module is unsigned, so Secure Boot has to be off or the key enrolled in MOK.
+- `floatfin:budgie-macbook` carries the same hardware work on the Budgie base, built weekly, for anyone who wants Budgie on these machines.
 
 ### Gaming
 

@@ -4,7 +4,7 @@
 #   ./download-iso.sh [IMAGE_NAME] [IMAGE_TAG]
 #
 #   IMAGE_NAME  floatfin (default), floatite, floatfin-silverblue
-#   IMAGE_TAG   gts (default), stable, latest, budgie or macbook
+#   IMAGE_TAG   gts (default), stable, latest, budgie, macbook or budgie-macbook
 #
 # Generates an offline ISO locally with the build-container-installer image.
 # The source registry can be overridden with IMAGE_REPO (default: the GitHub
@@ -21,6 +21,7 @@ Usage: ./download-iso.sh [IMAGE_NAME] [IMAGE_TAG]
                  stable   Bluefin-based main edition
                  budgie   experimental Budgie edition
                  macbook  MacBook 2012-2017 edition, on Bluefin latest
+                 budgie-macbook  the same MacBook work, on Budgie
                  gts, latest, or a floatite / floatfin-silverblue tag
 
 Environment:

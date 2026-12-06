@@ -35,6 +35,10 @@ jobs:
           - name: floatfin
             tag: macbook
             label: Floatfin-MacBook-Live
+          # The same MacBook work on the Budgie base.
+          - name: floatfin
+            tag: budgie-macbook
+            label: Floatfin-Budgie-MacBook-Live
     steps:
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1

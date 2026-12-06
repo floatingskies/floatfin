@@ -73,6 +73,7 @@ Every build checks that the enabled extensions support the GNOME version in that
 | `floatfin-silverblue:latest` (also `stable`) | Silverblue 44 | Daily |
 | `floatfin:budgie` | Budgie Atomic 45 | Weekly |
 | `floatfin:macbook` | Bluefin DX Latest | Daily |
+| `floatfin:budgie-macbook` | Budgie Atomic 45 | Weekly |
 
 GTS is the slow, tested one. Latest gets things sooner. The Silverblue images are my backup plan: same tooling, Sky Shell and codecs on stock Fedora, one release behind and without a Universal Blue base.
 
@@ -81,6 +82,8 @@ The Budgie image is experimental and will probably become my main desktop later.
 ### MacBook
 
 `floatfin:macbook` is the Bluefin image on the latest channel, for 2012-2017 MacBooks. It builds Broadcom's `wl` driver during the image build, for that exact kernel (BCM4331/BCM4360/BCM4352; the newer BCM43602/BCM4350 work with the in-kernel driver), plus the FaceTime HD camera akmod when RPM Fusion has one. It uses S3 suspend and turns off panel self-refresh, which is what stops the Haswell and Broadwell panels flickering. `thermald`, `lm_sensors` and `powertop` are in there because those machines run warm.
+
+If you want Budgie on one of these laptops instead, `floatfin:budgie-macbook` is the same hardware work on the Budgie base: same `wl` module, camera akmod, suspend and thermal settings, built weekly like the other Budgie tag.
 
 Two caveats. The `wl` and `facetimehd` modules aren't signed by Fedora, so Secure Boot has to be off, or you sign them and enrol the key with MOK yourself. And the camera needs its own firmware installed separately, so the driver alone doesn't make it work. T2 Macs are out of scope.
 
