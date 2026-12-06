@@ -1,6 +1,15 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 name: Build Live ISOs
 
+# One workflow run produces the ISOs for every channel and attaches them to a
+# single GitHub release, so the page a reader lands on has a file to download
+# instead of an artifact that expires after a week. The release is named from
+# the three facts that identify an ISO: the Fedora release inside it, the image
+# build number, and the day it was built.
+#
+# Naming is `<fedora>-<build>-<day>` in the tag and in the file name, e.g.
+#   tag:   iso-44-12-2026.12.04
+#   file:  floatfin-44-12-2026.12.04-stable.iso
 on:
   workflow_dispatch:
 
@@ -17,12 +26,13 @@ jobs:
   build-iso:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     strategy:
       fail-fast: false
       matrix:
         include:
+          # One ISO per channel that has an image to install.
           # Main edition, based on Bluefin DX.
           - name: floatfin
             tag: stable
@@ -59,7 +69,7 @@ jobs:
           sudo systemctl start podman.service
 
       - name: Checkout Repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: recursive
 
@@ -71,9 +81,9 @@ jobs:
       - name: Build Container Image
         run: |
           IMAGE="ghcr.io/${{ steps.repo_owner_case.outputs.lowercase }}/${{ matrix.name }}:${{ matrix.tag }}"
-          # Keep a cache per tag: the three floatfin rows run in parallel and
-          # must not overwrite each other's build cache.
-          CACHE_REPO="ghcr.io/${{ steps.repo_owner_case.outputs.lowercase }}/floatfin-iso-cache-${{ matrix.name }}-${{ matrix.tag }}"
+          # Keep a cache per tag: the Floatfin rows run in parallel and must not
+          # overwrite each other's build cache.
+          CACHE_REPO="ghcr.io/${{ steps.repo_owner_case.outputs.lowercase }}/floatfin-iso-cache-${{ matrix.tag }}"
           echo "${{ github.token }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           # note: buildah's cache flags take a bare repository reference (no
           # tag/digest and no BuildKit "type=registry,ref=...,mode=max" syntax),
@@ -88,6 +98,27 @@ jobs:
             --build-arg ISO_LABEL="${{ matrix.label }}" \
             -t localhost/payload:latest installer/
 
+      # The Fedora release comes out of the payload image, not out of a guess:
+      # the installer is built on the channel's own base, so `%fedora` there is
+      # the release the ISO will boot into.
+      - name: Name the ISO and its release
+        id: name
+        run: |
+          set -euo pipefail
+          fedora="$(sudo podman run --rm localhost/payload:latest rpm -E %fedora | tr -dc '0-9')"
+          if [[ -z "$fedora" ]]; then
+            echo "error: could not read the Fedora release from localhost/payload:latest" >&2
+            exit 1
+          fi
+          day="$(date -u +%Y.%m.%d)"
+          build="${{ github.run_number }}"
+          echo "fedora=$fedora" >> "$GITHUB_OUTPUT"
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "release=iso-${fedora}-${build}-${day}" >> "$GITHUB_OUTPUT"
+          echo "title=Floatfin ISOs — Fedora ${fedora}, build ${build}, ${day}" >> "$GITHUB_OUTPUT"
+          echo "iso=floatfin-${fedora}-${build}-${day}-${{ matrix.tag }}.iso" >> "$GITHUB_OUTPUT"
+
       - name: Show disk space
         if: always()
         run: |
@@ -101,27 +132,100 @@ jobs:
         id: build
         with:
           image-ref: localhost/payload:latest
-          iso-dest: ${{ matrix.name }}-${{ matrix.tag }}-live-amd64.iso
+          iso-dest: ${{ steps.name.outputs.iso }}
 
       - name: Move ISOs to Upload Directory
         id: upload-directory
         shell: bash
         run: |
+          set -euo pipefail
           ISO_UPLOAD_DIR=${{ github.workspace }}/upload
           ISO_PATH=${{ steps.build.outputs.iso-dest }}
           ISO_NAME=$(basename ${ISO_PATH})
 
           mkdir -p ${ISO_UPLOAD_DIR}
           mv ${ISO_PATH} ${ISO_UPLOAD_DIR}
-          (cd ${ISO_UPLOAD_DIR} && sha256sum ${ISO_NAME} | tee ${ISO_NAME}-CHECKSUM)
+          cd ${ISO_UPLOAD_DIR}
+          sha256sum ${ISO_NAME} | tee ${ISO_NAME}-CHECKSUM
+
+          # GitHub rejects a release asset of 2 GB or more (the API answers
+          # "size must be less than 2147483648"), and a live ISO is bigger than
+          # that. Splitting rather than compressing is deliberate: the ISO is
+          # squashfs with zstd inside, so compressing it again saves almost
+          # nothing and spends twenty minutes doing it, while a split is one
+          # pass over the file and needs no extra tool on the reader's side to
+          # end up with the original image.
+          LIMIT=2000000000
+          if [[ $(stat -c%s "${ISO_NAME}") -ge ${LIMIT} ]]; then
+              sha256sum "${ISO_NAME}" | tee "${ISO_NAME}-CHECKSUM"
+              split -b 1900M -d -a 2 "${ISO_NAME}" "${ISO_NAME}.part-"
+              rm -f "${ISO_NAME}"
+              {
+                  echo "This ISO is larger than one GitHub release asset (2 GB), so it ships in parts."
+                  echo "Reassemble and check it with:"
+                  echo "  cat ${ISO_NAME}.part-* > ${ISO_NAME}"
+                  echo "  sha256sum -c ${ISO_NAME}-CHECKSUM"
+              } > "${ISO_NAME}-PARTS.txt"
+              sha256sum "${ISO_NAME}".part-* | tee "${ISO_NAME}-PARTS-CHECKSUM"
+          fi
           echo "iso-upload-dir=${ISO_UPLOAD_DIR}" >> $GITHUB_OUTPUT
 
-      - name: Upload ISOs and Checksum to Job Artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.name }}-${{ matrix.tag }}-live
-          path: ${{ github.workspace }}/upload
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-          overwrite: true
+      # The channel jobs share one release. Each one creates it if it is not
+      # there yet — two of them losing that race is expected and harmless — then
+      # uploads its own ISO into it.
+      - name: Publish the ISO in a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ steps.name.outputs.release }}"
+          notes="$(cat <<EOF
+          Live installer ISOs for every Floatfin channel, built from the image
+          published on the same day. Each file is named after the Fedora release
+          inside it, the image build number and the day it was built.
+
+          ${{ matrix.name }}-${{ matrix.tag }}: ghcr.io/${{ steps.repo_owner_case.outputs.lowercase }}/${{ matrix.name }}:${{ matrix.tag }}
+
+          A live image is bigger than the 2 GB GitHub allows per asset, so each
+          ISO ships in parts of about 1.9 GB. A part is not an image: renaming it
+          to .iso will not boot, and joining is one command.
+
+            cat <file>.part-* > <file>          # Linux, macOS
+            copy /b <file>.part-00+<file>.part-01 <file>   # Windows
+
+          If the parts end in .iso.zst.part-NN, join them the same way and then
+          decompress the archive with zstd or 7-Zip. The <file>-PARTS.txt asset
+          repeats this with the exact names of this build.
+
+          Check it before writing, with Fedora Media Writer, balenaEtcher, Rufus,
+          dd or a Ventoy stick:
+            sha256sum -c <file>-CHECKSUM
+
+          Mounting the ISO only lets you look inside; the installer needs the USB
+          stick or a virtual machine. Secure Boot works on the GNOME and Budgie
+          images; the MacBook image needs it off afterwards for wl, and its live
+          session has no Broadcom Wi-Fi, so install over wired or USB tethering.
+          Already on Fedora Atomic? sudo bootc switch ghcr.io/${{ steps.repo_owner_case.outputs.lowercase }}/${{ matrix.name }}:${{ matrix.tag }}
+          EOF
+          )"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+              --title "${{ steps.name.outputs.title }}" \
+              --notes "$notes" --latest || true
+          fi
+          for attempt in 1 2 3 4 5; do
+            if gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber \
+              "${{ github.workspace }}/upload/"*; then
+              echo "published ${{ steps.name.outputs.iso }} in $tag"
+              exit 0
+            fi
+            echo "release $tag not ready yet (attempt $attempt); retrying in 10s"
+            sleep 10
+          done
+          echo "error: could not upload the ISO to release $tag" >&2
+          exit 1
+
+# The release is the delivery now, so nothing is uploaded as a job artifact:
+# a three-gigabyte artifact would expire in a week, count against the storage
+# quota and, on the large runs, fail the job after the release had already been
+# published.

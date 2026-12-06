@@ -3,12 +3,14 @@ on:
   schedule:
     - cron: "1 3 * * TUE" # Build 2h 1m after Bluefin's weekly builds
   push:
+    # Dependency bumps land on their own branches; only main produces images.
+    branches: [main]
     paths-ignore: # don't rebuild if only stuff the workflow doesn't run has changed
       - "**.md"
       - "/*.sh"
       - "installer/**"
       - "website/**"
-      
+
   pull_request:
   workflow_dispatch: # allow manually triggering builds
 
@@ -19,7 +21,12 @@ concurrency:
 jobs:
   weekly-image-builds:
     name: Build Custom Image
-    runs-on: ubuntu-latest
+    # Dependabot pull requests get no repository secrets, so the build cannot
+    # sign and always fails there; the bump is still checked by its own
+    # workflow run on the branch's push.
+    if: github.actor != 'dependabot[bot]'
+    # Pinned to the same Ubuntu LTS runner Floatblue builds on.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -28,23 +35,25 @@ jobs:
       fail-fast: false # stop GH from cancelling all matrix builds if one fails
       matrix:
         recipe:
-          # !! Add your recipes here 
+          # the slower channels, plus the experimental desktop images
           - floatfin-stable.yml
           - floatfin-gts.yml
           - floatfin-silverblue-gts.yml
           - floatfin-budgie.yml  # experimental Budgie tag, planned future primary
           - floatfin-budgie-macbook.yml  # Budgie Atomic + MacBook 2012-2017 hardware
     steps:
-       # the build is fully handled by the reusable github action
+      # the build is fully handled by the reusable github action
       - name: Build Custom Image
-        uses: blue-build/github-action@v1.13
+        uses: blue-build/github-action@c295af864f2802fc6aea227507af43d35823db81 # v1.13
         with:
           recipe: ${{ matrix.recipe }}
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}
           pr_event_number: ${{ github.event.number }}
           maximize_build_space: true
-          rechunk: true
+          # Chunkah splits the image into content-based layers, so an update only
+          # pulls the layers that changed. It replaces the old rechunk input.
+          chunkah: true
           use_cache: true
           # schema.blue-build.org has been timing out before the image build
           # starts. Validate recipes separately with retries so an upstream

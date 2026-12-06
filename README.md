@@ -100,7 +100,7 @@ Your home folder is untouched.
 
 ## Live ISO
 
-Every so often I build ISOs in GitHub Actions (**Build Live ISOs**). Open the newest run and grab the `*-live` artifact. It's kept for 7 days and needs a free GitHub account. Boot it, choose **Install to Disk**. Secure Boot works on the GNOME and Budgie images; the MacBook image needs it off afterwards for `wl`. The MacBook live session has no Broadcom Wi-Fi, so install over wired or USB tethering.
+Every so often I build ISOs in GitHub Actions (**Build Live ISOs**). They land on the [releases page](https://github.com/floatingskies/floatfin/releases), named after the Fedora release inside them and the day they were built, so there is nothing that expires. A live ISO is bigger than the 2 GB GitHub allows per asset, so it ships in `.part-` files: join them with `cat`, check the checksum, then write the result to a USB stick. Boot it, choose **Install to Disk**. Secure Boot works on the GNOME and Budgie images; the MacBook image needs it off afterwards for `wl`. The MacBook live session has no Broadcom Wi-Fi, so install over wired or USB tethering.
 
 To build one locally:
 

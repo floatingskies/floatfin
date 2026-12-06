@@ -115,4 +115,3 @@ Budgie moved to Fedora Atomic 45; the MacBook edition now rides Bluefin latest i
 - The latency tag still has no before-and-after numbers. The harness ships; the measurements have to come from the same machine running both images.
 - The CachyOS kernel, `ananicy-cpp` and the `scx` schedulers aren't in. Packaging, Secure Boot guidance and measurements first.
 - Nothing checks that a service exists before the build enables it. A small pre-flight check would catch that sooner.
-- ISO artifacts expire after 7 days, so the download page depends on a recent successful build.
