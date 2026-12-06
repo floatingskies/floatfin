@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 set -euo pipefail
 
-# MacBook support for Floatfin's Budgie editions (MacBook Air/Pro, 2012-2017).
+# MacBook support for Floatfin's MacBook edition (MacBook Air/Pro, 2012-2017).
 #
 # Already in the kernel and working: applesmc (fans, keyboard backlight,
 # sensors), bcm5974 (trackpad) and snd_hda_intel (speakers and the headphone

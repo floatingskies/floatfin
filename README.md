@@ -21,7 +21,7 @@ It's a hobby project. I build it for myself first and try not to break it.
 - **A light system** — extra games, media apps, Bluetooth and background services are removed or turned off.
 - **Wallpapers** — a set I picked, four of which fade between day and night.
 - **A glitchy fox splash** — twelve frames drawn from `branding/fox.png`, played by Plymouth while it boots.
-- **My MacBooks** — a Budgie image with Broadcom `wl`, the FaceTime HD camera driver, working suspend and no panel flicker on 2012-2017 machines.
+- **My MacBooks** — the latest channel with Broadcom `wl`, the FaceTime HD camera driver, working suspend and no panel flicker on 2012-2017 machines.
 
 ## The `soda` command
 
@@ -72,7 +72,7 @@ Every build checks that the enabled extensions support the GNOME version in that
 | `floatfin-silverblue:gts` | Silverblue 43 | Weekly |
 | `floatfin-silverblue:latest` (also `stable`) | Silverblue 44 | Daily |
 | `floatfin:budgie` | Budgie Atomic 45 | Weekly |
-| `floatfin:macbook` | Budgie Atomic 45 | Weekly |
+| `floatfin:macbook` | Bluefin DX Latest | Daily |
 
 GTS is the slow, tested one. Latest gets things sooner. The Silverblue images are my backup plan: same tooling, Sky Shell and codecs on stock Fedora, one release behind and without a Universal Blue base.
 
@@ -80,7 +80,7 @@ The Budgie image is experimental and will probably become my main desktop later.
 
 ### MacBook
 
-`floatfin:macbook` is the Budgie image for 2012-2017 MacBooks. It builds Broadcom's `wl` driver during the image build, for that exact kernel (BCM4331/BCM4360/BCM4352; the newer BCM43602/BCM4350 work with the in-kernel driver), plus the FaceTime HD camera akmod when RPM Fusion has one. It uses S3 suspend and turns off panel self-refresh, which is what stops the Haswell and Broadwell panels flickering. `thermald`, `lm_sensors` and `powertop` are in there because those machines run warm.
+`floatfin:macbook` is the Bluefin image on the latest channel, for 2012-2017 MacBooks. It builds Broadcom's `wl` driver during the image build, for that exact kernel (BCM4331/BCM4360/BCM4352; the newer BCM43602/BCM4350 work with the in-kernel driver), plus the FaceTime HD camera akmod when RPM Fusion has one. It uses S3 suspend and turns off panel self-refresh, which is what stops the Haswell and Broadwell panels flickering. `thermald`, `lm_sensors` and `powertop` are in there because those machines run warm.
 
 Two caveats. The `wl` and `facetimehd` modules aren't signed by Fedora, so Secure Boot has to be off, or you sign them and enrol the key with MOK yourself. And the camera needs its own firmware installed separately, so the driver alone doesn't make it work. T2 Macs are out of scope.
 

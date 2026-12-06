@@ -57,8 +57,8 @@ for f in "/usr/lib/modules/${kernel}/vmlinuz" "/usr/lib/modules/${kernel}/initra
 done
 
 # Install livesys-scripts and configure the live session from the image's own
-# session entry. Guessing from the image name broke Budgie and the Budgie-based
-# MacBook edition: both are neither "-gnome" nor KDE and must use livesys-budgie.
+# session entry. Guessing from the image name broke the Budgie editions, which
+# are neither "-gnome" nor KDE and must use livesys-budgie.
 dnf install -y livesys-scripts
 session_file="$(find /usr/share/wayland-sessions /usr/share/xsessions \
     -maxdepth 1 -type f -not -name '*gamescope*.desktop' -name '*.desktop' \

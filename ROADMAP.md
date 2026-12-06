@@ -58,7 +58,7 @@ What's done, what I'm poking at, and what's still broken. It's a plan, not a pro
 
 ### MacBook
 
-- Built on the Budgie image. Broadcom's `wl` is built from RPM Fusion's `akmod-wl` during the image build for the exact kernel, and the compiler/kernel-devel/akmod toolchain is removed afterwards.
+- Built on Bluefin DX latest, the same base as `floatfin:latest`. Broadcom's `wl` is built from RPM Fusion's `akmod-wl` during the image build for the exact kernel, and the compiler/kernel-devel/akmod toolchain is removed afterwards.
 - `mem_sleep_default=deep` for real S3 suspend, `thermald` enabled, `lm_sensors` and `powertop` installed.
 - Covers the BCM4331/BCM4360/BCM4352 cards that need `wl`; BCM43602/BCM4350 use the in-kernel `brcmfmac`. The module is unsigned, so Secure Boot has to be off or the key enrolled in MOK.
 
@@ -97,7 +97,7 @@ What's done, what I'm poking at, and what's still broken. It's a plan, not a pro
 
 ### Fedora 45
 
-Budgie and MacBook moved to Fedora Atomic 45. The rest is waiting on the bases:
+Budgie moved to Fedora Atomic 45; the MacBook edition now rides Bluefin latest instead of a fixed Fedora release. The rest is waiting on the bases:
 
 - Move `floatfin:latest` to the 45 Bluefin builds, `floatite` to the matching Bazzite release, and Silverblue to 45. GTS stays a release behind.
 - Re-check every enabled extension against GNOME 51 on extensions.gnome.org before moving.

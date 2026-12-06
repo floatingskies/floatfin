@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://schema.blue-build.org/module-stage-list-v1.json
-# Apple MacBook support for 2012-2017 models, on the Budgie base.
+# Apple MacBook support for 2012-2017 models, on the Bluefin base.
 #
 # Wi-Fi
 #   Most 2012-2017 MacBooks use a Broadcom BCM4331/BCM4360/BCM4352 (wl) or a
@@ -30,7 +30,7 @@
 #
 # Hardware helpers
 #   lm_sensors for temperatures, powertop for battery diagnostics, and thermald
-#   (already in the Budgie base) is enabled to keep the CPU from overheating in
+#   is enabled to keep the CPU from overheating in
 #   a thin chassis. The module options the script writes keep the codec from
 #   clicking and make sure applesmc/bcm5974 load even when udev misses them.
 modules:

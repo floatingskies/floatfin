@@ -20,7 +20,7 @@ Usage: ./download-iso.sh [IMAGE_NAME] [IMAGE_TAG]
   IMAGE_TAG    image tag (default: gts):
                  stable   Bluefin-based main edition
                  budgie   experimental Budgie edition
-                 macbook  Budgie-based MacBook 2012-2017 edition
+                 macbook  MacBook 2012-2017 edition, on Bluefin latest
                  gts, latest, or a floatite / floatfin-silverblue tag
 
 Environment:
